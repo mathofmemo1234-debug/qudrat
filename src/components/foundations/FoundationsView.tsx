@@ -2,10 +2,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { User } from 'firebase/auth';
 import {
   ArrowLeft,
-  BookOpenCheck,
   Check,
   CheckCircle2,
   CheckSquare,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Copy,
   ExternalLink,
@@ -194,9 +195,9 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
           </div>
         </div>
 
-        {/* Search & Track Filters */}
-        <div className="flex flex-col md:flex-row gap-3 pt-1">
-          <div className="relative flex-1">
+        {/* Search & Top Dropdown Selectors (Full-Width Lesson Experience) */}
+        <div className="space-y-3 pt-1">
+          <div className="relative">
             <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
@@ -207,108 +208,126 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setSelectedTrack('all')}
-              className={`px-3 py-2 rounded-xl text-xs font-bold border transition-colors ${
-                selectedTrack === 'all'
-                  ? 'bg-slate-900 dark:bg-cyan-500 text-white border-transparent'
-                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
-              }`}
-            >
-              الكل ({toArabicDigits(FOUNDATION_LESSONS.length)})
-            </button>
-            {(Object.keys(FOUNDATION_TRACKS) as FoundationTrackId[]).map((tId) => {
-              const meta = FOUNDATION_TRACKS[tId];
-              const count = FOUNDATION_LESSONS.filter((l) => l.trackId === tId).length;
-              return (
-                <button
-                  key={tId}
-                  type="button"
-                  onClick={() => setSelectedTrack(tId)}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold border transition-colors ${
-                    selectedTrack === tId
-                      ? 'bg-cyan-600 text-white border-transparent shadow-sm'
-                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-cyan-500/40'
-                  }`}
-                >
-                  {meta.label.split(' ')[0]} ({toArabicDigits(count)})
-                </button>
-              );
-            })}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+            <div className="md:col-span-4 space-y-1">
+              <label
+                htmlFor="foundations-track-select"
+                className="block text-[11px] font-extrabold text-slate-600 dark:text-slate-300 px-1"
+              >
+                المسار التأسيسي
+              </label>
+              <select
+                id="foundations-track-select"
+                value={selectedTrack}
+                onChange={(e) => {
+                  const nextTrack = e.target.value as FoundationTrackId | 'all';
+                  setSelectedTrack(nextTrack);
+                  if (nextTrack !== 'all') {
+                    const firstInTrack = FOUNDATION_LESSONS.find((l) => l.trackId === nextTrack);
+                    if (firstInTrack) {
+                      setActiveLessonId(firstInTrack.id);
+                    }
+                  }
+                }}
+                className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              >
+                <option value="all">
+                  جميع المسارات ({toArabicDigits(FOUNDATION_LESSONS.length)} وحدة)
+                </option>
+                {(Object.keys(FOUNDATION_TRACKS) as FoundationTrackId[]).map((tId) => {
+                  const meta = FOUNDATION_TRACKS[tId];
+                  const count = FOUNDATION_LESSONS.filter((l) => l.trackId === tId).length;
+                  return (
+                    <option key={tId} value={tId}>
+                      {meta.label} ({toArabicDigits(count)})
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+
+            <div className="md:col-span-5 space-y-1">
+              <label
+                htmlFor="foundations-lesson-select"
+                className="block text-[11px] font-extrabold text-slate-600 dark:text-slate-300 px-1"
+              >
+                الوحدة / الدرس التأسيسي ({toArabicDigits(filteredLessons.length)})
+              </label>
+              <select
+                id="foundations-lesson-select"
+                value={filteredLessons.length === 0 ? '' : activeLesson.id}
+                disabled={filteredLessons.length === 0}
+                onChange={(e) => setActiveLessonId(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500 disabled:opacity-60"
+              >
+                {filteredLessons.length === 0 ? (
+                  <option value="">لا توجد دروس مطابقة للبحث الحالي</option>
+                ) : (
+                  filteredLessons.map((lesson, idx) => {
+                    const done = completedLessonIds.includes(lesson.id);
+                    const qCount = resolveLessonQuestions(lesson, questions).length;
+                    return (
+                      <option key={lesson.id} value={lesson.id}>
+                        {done ? '✓ ' : ''}
+                        {toArabicDigits(idx + 1)}. {lesson.title} ({toArabicDigits(qCount)} سؤال)
+                      </option>
+                    );
+                  })
+                )}
+              </select>
+            </div>
+
+            <div className="md:col-span-3 flex items-center gap-2">
+              {(() => {
+                const currentIdx = filteredLessons.findIndex((l) => l.id === activeLesson.id);
+                const hasPrev = currentIdx > 0;
+                const hasNext = currentIdx >= 0 && currentIdx < filteredLessons.length - 1;
+                return (
+                  <>
+                    <button
+                      type="button"
+                      disabled={!hasPrev}
+                      onClick={() => hasPrev && setActiveLessonId(filteredLessons[currentIdx - 1].id)}
+                      className="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-extrabold text-slate-700 dark:text-slate-200 hover:border-cyan-500/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                      السابق
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!hasNext}
+                      onClick={() => hasNext && setActiveLessonId(filteredLessons[currentIdx + 1].id)}
+                      className="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-2xl bg-cyan-600 hover:bg-cyan-500 text-xs font-extrabold text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-sm"
+                    >
+                      التالي
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                  </>
+                );
+              })()}
+            </div>
           </div>
+
+          {filteredLessons.length === 0 && (
+            <div className="flex items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-xs text-amber-800 dark:text-amber-300 font-semibold">
+              <span>لا توجد دروس مطابقة لعبارة البحث الحالية؛ يتم عرض الوحدة الافتراضية أدناه.</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setSelectedTrack('all');
+                }}
+                className="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold hover:bg-amber-500"
+              >
+                إعادة ضبط البحث
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Main Master-Detail Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-[330px_1fr] gap-5 items-start">
-        {/* Right Sidebar Syllabus List */}
-        <aside className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/85 p-3.5 space-y-2 shadow-sm lg:sticky lg:top-4 max-h-[75vh] overflow-y-auto">
-          <div className="px-2 py-1 flex items-center justify-between text-xs font-extrabold text-slate-500 dark:text-slate-400">
-            <span>وحدات التأسيس ({toArabicDigits(filteredLessons.length)})</span>
-            <span>الأسئلة المرتبطة</span>
-          </div>
-
-          {filteredLessons.length === 0 ? (
-            <div className="p-6 text-center text-xs text-slate-500">
-              لا توجد دروس مطابقة للبحث الحالي.
-            </div>
-          ) : (
-            filteredLessons.map((lesson) => {
-              const isActive = lesson.id === activeLesson.id;
-              const done = completedLessonIds.includes(lesson.id);
-              const qCount = resolveLessonQuestions(lesson, questions).length;
-              const lvl = LEVEL_META[lesson.level];
-              return (
-                <button
-                  key={lesson.id}
-                  type="button"
-                  onClick={() => setActiveLessonId(lesson.id)}
-                  className={`w-full text-right p-3 rounded-2xl border transition-all flex items-start justify-between gap-2.5 ${
-                    isActive
-                      ? 'bg-gradient-to-l from-cyan-500/15 to-emerald-500/10 border-cyan-500/45 shadow-sm'
-                      : 'border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60'
-                  }`}
-                >
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex items-center gap-1.5">
-                      {done ? (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                      ) : (
-                        <BookOpenCheck className="w-4 h-4 text-cyan-500 shrink-0" />
-                      )}
-                      <span className="text-sm font-extrabold text-slate-900 dark:text-white leading-snug">
-                        {lesson.title}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1.5 pr-5">
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${lvl.cls}`}>
-                        {lvl.label}
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-[10px] text-slate-500 dark:text-slate-400">
-                        <Clock className="w-3 h-3" />
-                        {toArabicDigits(lesson.estimatedMinutes)} د
-                      </span>
-                    </div>
-                  </div>
-                  <span
-                    className={`shrink-0 text-[11px] font-extrabold px-2 py-0.5 rounded-full ${
-                      isActive
-                        ? 'bg-cyan-600 text-white'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-                    }`}
-                  >
-                    {toArabicDigits(qCount)} س
-                  </span>
-                </button>
-              );
-            })
-          )}
-        </aside>
-
-        {/* Active Lesson Study Content */}
-        <div className="space-y-5 min-w-0">
+      {/* Full-Width Active Lesson Study Content */}
+      <div className="space-y-5 min-w-0 w-full">
           {/* Lesson Header Card */}
           <article className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/85 p-5 sm:p-6 shadow-sm space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
@@ -650,7 +669,6 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
               })}
             </div>
           </section>
-        </div>
       </div>
     </div>
   );
