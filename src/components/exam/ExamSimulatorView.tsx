@@ -19,6 +19,8 @@ interface ExamSimulatorViewProps {
   questions: Question[];
   autoStartFull?: boolean;
   onConsumeAutoStart?: () => void;
+  customSession?: { questions: Question[]; title: string } | null;
+  onConsumeCustomSession?: () => void;
   onRecordAnswer: (id: string, isCorrect: boolean) => void;
 }
 
@@ -28,12 +30,15 @@ export const ExamSimulatorView: React.FC<ExamSimulatorViewProps> = ({
   questions,
   autoStartFull = false,
   onConsumeAutoStart,
+  customSession = null,
+  onConsumeCustomSession,
   onRecordAnswer,
 }) => {
   const [phase, setPhase] = useState<ExamPhase>('setup');
   const [categoryFilter, setCategoryFilter] = useState<QuestionCategory | 'all'>('all');
   const [questionCount, setQuestionCount] = useState<number>(Math.min(48, questions.length));
   const [timerEnabled, setTimerEnabled] = useState<boolean>(true);
+  const [sessionTitle, setSessionTitle] = useState<string>('');
 
   const [examQuestions, setExamQuestions] = useState<Question[]>([]);
   const [currentIndex, setCurrentIndex] = useState<number>(0);
@@ -42,25 +47,41 @@ export const ExamSimulatorView: React.FC<ExamSimulatorViewProps> = ({
   const [secondsLeft, setSecondsLeft] = useState<number>(48 * 60);
   const [elapsedSeconds, setElapsedSeconds] = useState<number>(0);
 
-  const startSession = (cat: QuestionCategory | 'all', count: number, useTimer: boolean) => {
-    const pool = cat === 'all' ? questions : questions.filter((q) => q.category === cat);
-    const chosen = pool.slice(0, Math.max(1, Math.min(count, pool.length)));
+  const startSession = (
+    cat: QuestionCategory | 'all',
+    count: number,
+    useTimer: boolean,
+    explicitPool?: Question[],
+    title = ''
+  ) => {
+    const chosen = explicitPool
+      ? explicitPool
+      : (cat === 'all' ? questions : questions.filter((q) => q.category === cat)).slice(
+          0,
+          Math.max(1, Math.min(count, questions.length))
+        );
     setExamQuestions(chosen);
+    setSessionTitle(title);
     setCurrentIndex(0);
     setAnswers({});
     setFlagged([]);
     setTimerEnabled(useTimer);
-    setSecondsLeft(chosen.length * 60);
+    setSecondsLeft(Math.max(1, chosen.length) * 60);
     setElapsedSeconds(0);
     setPhase('running');
   };
 
   useEffect(() => {
+    if (customSession && customSession.questions.length > 0) {
+      startSession('all', customSession.questions.length, true, customSession.questions, customSession.title);
+      onConsumeCustomSession?.();
+      return;
+    }
     if (autoStartFull && questions.length > 0) {
       startSession('all', questions.length, true);
       onConsumeAutoStart?.();
     }
-  }, [autoStartFull]);
+  }, [autoStartFull, customSession]);
 
   useEffect(() => {
     if (phase !== 'running') return;
@@ -149,7 +170,7 @@ export const ExamSimulatorView: React.FC<ExamSimulatorViewProps> = ({
                 }}
                 className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-semibold"
               >
-                <option value="all">اختبار ١٠٠ الشامل (جميع المجالات • {toArabicDigits(questions.length)})</option>
+                <option value="all">الاختبار الشامل (جميع المجالات • {toArabicDigits(questions.length)})</option>
                 {(Object.keys(CATEGORY_META) as QuestionCategory[]).map((cat) => (
                   <option key={cat} value={cat}>
                     {CATEGORY_META[cat].label} ({toArabicDigits(questions.filter((q) => q.category === cat).length)})
@@ -210,7 +231,7 @@ export const ExamSimulatorView: React.FC<ExamSimulatorViewProps> = ({
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">
               <Award className="w-4 h-4" />
-              تم إنهاء الجلسة الاختبارية
+              {sessionTitle ? `نتيجة: ${sessionTitle}` : 'تم إنهاء الجلسة الاختبارية'}
             </div>
             <h2 className="text-3xl font-extrabold">
               نتيجتك: {toArabicDigits(resultsSummary.pct)}٪

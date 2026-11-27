@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Database,
   FolderOpen,
+  GraduationCap,
   Layers,
   Play,
   Sparkles,
@@ -72,6 +73,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               >
                 <Play className="w-4 h-4" />
                 بدء المحاكاة الاختبارية
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('foundations')}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-l from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold text-sm shadow-md shadow-emerald-500/20 transition-all"
+              >
+                <GraduationCap className="w-4 h-4" />
+                قسم التأسيس
               </button>
               <button
                 type="button"

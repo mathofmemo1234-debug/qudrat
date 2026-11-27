@@ -7,6 +7,7 @@ import {
   Compass,
   Database,
   FolderTree,
+  GraduationCap,
   LayoutDashboard,
   LogOut,
   Moon,
@@ -19,7 +20,7 @@ import {
 import { MATH_FONTS, MathFontId, NormalizedPackManifest } from '../../types/qudrat';
 import { toArabicDigits } from '../../utils/arabicNumbers';
 
-export type NavTab = 'dashboard' | 'bank' | 'exam' | 'studio' | 'dedup' | 'admin';
+export type NavTab = 'dashboard' | 'foundations' | 'bank' | 'exam' | 'studio' | 'dedup' | 'admin';
 
 interface AppShellProps {
   activeTab: NavTab;
@@ -46,6 +47,7 @@ const PUBLIC_NAV_ITEMS: Array<{
   icon: React.FC<{ className?: string }>;
 }> = [
   { id: 'dashboard', label: 'لوحة القيادة', sub: 'نظرة عامة ذكية', icon: LayoutDashboard },
+  { id: 'foundations', label: 'قسم التأسيس', sub: 'القوانين والشرح والربط بالأسئلة', icon: GraduationCap },
   { id: 'bank', label: 'بنك الأسئلة', sub: 'تصنيف ومراجعة شاملة', icon: BookOpen },
   { id: 'exam', label: 'محاكي الاختبار', sub: 'تدريب مؤقّت وتحليل أداء', icon: Timer },
 ];

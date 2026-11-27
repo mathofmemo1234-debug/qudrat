@@ -1,14 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowRight,
   Bookmark,
+  Check,
+  Copy,
   CopyCheck,
   Eye,
   Filter,
   GitCompare,
+  GraduationCap,
   Image as ImageIcon,
   RotateCcw,
   Search,
 } from 'lucide-react';
+import { QuestionFocusSelection } from '../../types/foundations';
 import {
   CATEGORY_META,
   ChoiceKey,
@@ -26,6 +31,9 @@ interface QuestionBankViewProps {
   initialCategory?: QuestionCategory | 'all';
   selectedPackId?: string;
   onChangePack?: (packId: string) => void;
+  focusedSelection?: QuestionFocusSelection | null;
+  onClearFocusSelection?: () => void;
+  onReturnToFoundations?: (lessonId?: string) => void;
   bookmarks: string[];
   isAdmin?: boolean;
   onToggleBookmark: (id: string) => void;
@@ -38,6 +46,9 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
   initialCategory = 'all',
   selectedPackId,
   onChangePack,
+  focusedSelection = null,
+  onClearFocusSelection,
+  onReturnToFoundations,
   bookmarks,
   isAdmin = false,
   onToggleBookmark,
@@ -54,6 +65,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
   const [focusedQuestionId, setFocusedQuestionId] = useState<string | null>(null);
   const [showAllSolutions, setShowAllSolutions] = useState(false);
   const [answers, setAnswers] = useState<Record<string, ChoiceKey>>({});
+  const [copiedFocusLink, setCopiedFocusLink] = useState(false);
 
   useEffect(() => {
     if (selectedPackId !== undefined) {
@@ -81,15 +93,23 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
     return map;
   }, [activePackManifest]);
 
+  const focusOrderMap = useMemo(() => {
+    if (!focusedSelection || focusedSelection.questionIds.length === 0) return null;
+    const map = new Map<string, number>();
+    focusedSelection.questionIds.forEach((id, idx) => map.set(id, idx));
+    return map;
+  }, [focusedSelection]);
+
   const filtered = useMemo(() => {
     const normQuery = normalizeArabic(searchQuery);
     const list = questions.filter((q) => {
+      if (focusOrderMap && !focusOrderMap.has(q.id)) return false;
       if (focusedQuestionId) {
         const target = questions.find((item) => item.id === focusedQuestionId);
         const linkedIds = new Set(target?.similarLinks.map((l) => l.questionId) ?? []);
         if (q.id !== focusedQuestionId && !linkedIds.has(q.id)) return false;
       }
-      if (packSlotOrder && !packSlotOrder.has(q.id)) return false;
+      if (!focusOrderMap && packSlotOrder && !packSlotOrder.has(q.id)) return false;
       if (selectedCategory !== 'all' && q.category !== selectedCategory) return false;
       if (selectedDifficulty !== 'all' && q.difficulty !== selectedDifficulty) return false;
       if (visualOnly && !q.diagramId) return false;
@@ -108,6 +128,12 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
       return true;
     });
 
+    if (focusOrderMap) {
+      return [...list].sort(
+        (a, b) => (focusOrderMap.get(a.id) ?? 9999) - (focusOrderMap.get(b.id) ?? 9999)
+      );
+    }
+
     if (packSlotOrder) {
       return [...list].sort(
         (a, b) => (packSlotOrder.get(a.id) ?? 9999) - (packSlotOrder.get(b.id) ?? 9999)
@@ -116,6 +142,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
     return list;
   }, [
     questions,
+    focusOrderMap,
     focusedQuestionId,
     packSlotOrder,
     searchQuery,
@@ -138,6 +165,19 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
     setRecurringOnly(false);
     setSimilarOnly(false);
     setFocusedQuestionId(null);
+    onClearFocusSelection?.();
+  };
+
+  const handleCopyFocusUrl = () => {
+    if (!focusedSelection || typeof window === 'undefined') return;
+    const hash =
+      focusedSelection.questionIds.length === 1
+        ? `#/q/${focusedSelection.questionIds[0]}`
+        : `#/set/${focusedSelection.questionIds.join(',')}`;
+    const url = `${window.location.origin}${window.location.pathname}${hash}`;
+    navigator.clipboard?.writeText(url).catch(() => {});
+    setCopiedFocusLink(true);
+    window.setTimeout(() => setCopiedFocusLink(false), 1800);
   };
 
   return (
@@ -170,6 +210,46 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
           {showAllSolutions ? 'إظهار الحلول: مفعّل افتراضياً' : 'فتح الحلول النموذجية للكل'}
         </button>
       </div>
+
+      {focusedSelection && (
+        <div className="rounded-2xl border border-cyan-500/40 bg-cyan-500/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs font-bold text-slate-800 dark:text-cyan-100">
+          <div className="flex items-center gap-2">
+            <GraduationCap className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
+            <span>
+              {focusedSelection.title} ({toArabicDigits(filtered.length)} سؤال)
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopyFocusUrl}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/10"
+            >
+              {copiedFocusLink ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+              {copiedFocusLink ? 'تم نسخ الرابط' : 'نسخ الرابط المباشر'}
+            </button>
+            {focusedSelection.fromFoundations && onReturnToFoundations && (
+              <button
+                type="button"
+                onClick={() => onReturnToFoundations(focusedSelection.lessonId)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-600 text-white hover:bg-emerald-500"
+              >
+                <ArrowRight className="w-3.5 h-3.5" />
+                العودة لقسم التأسيس
+              </button>
+            )}
+            {onClearFocusSelection && (
+              <button
+                type="button"
+                onClick={onClearFocusSelection}
+                className="underline hover:text-cyan-600 px-1"
+              >
+                عرض جميع الأسئلة
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {focusedQuestionId && (
         <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-amber-800 dark:text-amber-200">

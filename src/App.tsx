@@ -13,10 +13,12 @@ import {
   loadCloudUserProgress,
   saveCloudUserProgress,
 } from './firebase/firestoreService';
-import { MathFontId, QuestionCategory, TestPack } from './types/qudrat';
+import { QuestionFocusSelection } from './types/foundations';
+import { MathFontId, Question, QuestionCategory, TestPack } from './types/qudrat';
 import { auditQuestionBank, buildUnifiedBank } from './utils/dedup';
 import { AppShell, NavTab } from './components/layout/AppShell';
 import { DashboardView } from './components/dashboard/DashboardView';
+import { FoundationsView } from './components/foundations/FoundationsView';
 import { QuestionBankView } from './components/bank/QuestionBankView';
 import { ExamSimulatorView } from './components/exam/ExamSimulatorView';
 import { MathAndVectorStudio } from './components/studio/MathAndVectorStudio';
@@ -24,6 +26,7 @@ import { DedupAndImportView } from './components/studio/DedupAndImportView';
 import { AdminPanelView } from './components/admin/AdminPanelView';
 
 const PREFS_KEY = 'qudrat_user_prefs_v1';
+const FOUNDATIONS_DONE_KEY = 'qudrat_foundations_done_v1';
 const LOCAL_ADMIN_SESSION_KEY = 'qudrat_local_admin_unlocked_v1';
 
 function isAdminHash(): boolean {
@@ -55,6 +58,22 @@ export function App() {
 
   const [bankInitialCategory, setBankInitialCategory] = useState<QuestionCategory | 'all'>('all');
   const [autoStartExam, setAutoStartExam] = useState(false);
+  const [activeFoundationLessonId, setActiveFoundationLessonId] = useState<string | null>(null);
+  const [bankFocusSelection, setBankFocusSelection] = useState<QuestionFocusSelection | null>(null);
+  const [customExamSession, setCustomExamSession] = useState<{
+    questions: Question[];
+    title: string;
+  } | null>(null);
+
+  const [completedFoundationIds, setCompletedFoundationIds] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem(FOUNDATIONS_DONE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
 
   const [bookmarks, setBookmarks] = useState<string[]>(() => {
     try {
@@ -231,10 +250,110 @@ export function App() {
     setActiveTab('dashboard');
   };
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(FOUNDATIONS_DONE_KEY, JSON.stringify(completedFoundationIds));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [completedFoundationIds]);
+
+  const applyDeepLinkHash = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    const h = window.location.hash;
+    if (!h || h === '#/admin') return;
+
+    if (h === '#/foundations' || h.startsWith('#/foundations/')) {
+      const lessonId = h.replace('#/foundations', '').replace(/^\//, '').trim();
+      setActiveFoundationLessonId(lessonId || null);
+      setActiveTab('foundations');
+      return;
+    }
+
+    if (h.startsWith('#/q/')) {
+      const qId = decodeURIComponent(h.slice(4)).trim();
+      const target = unifiedBank.questionsById[qId];
+      if (target) {
+        setSelectedPackId('all');
+        setBankInitialCategory('all');
+        setBankFocusSelection({
+          questionIds: [target.id],
+          title: 'سؤال مرتبط مباشر',
+          fromFoundations: true,
+        });
+        setActiveTab('bank');
+      }
+      return;
+    }
+
+    if (h.startsWith('#/set/')) {
+      const ids = decodeURIComponent(h.slice(6))
+        .split(',')
+        .map((s) => s.trim())
+        .filter((id) => Boolean(unifiedBank.questionsById[id]));
+      if (ids.length > 0) {
+        setSelectedPackId('all');
+        setBankInitialCategory('all');
+        setBankFocusSelection({
+          questionIds: ids,
+          title: 'مجموعة أسئلة مختارة عبر الرابط المباشر',
+          fromFoundations: true,
+        });
+        setActiveTab('bank');
+      }
+    }
+  }, [unifiedBank.questionsById]);
+
+  useEffect(() => {
+    applyDeepLinkHash();
+    const onDeepLinkHash = () => applyDeepLinkHash();
+    window.addEventListener('hashchange', onDeepLinkHash);
+    return () => window.removeEventListener('hashchange', onDeepLinkHash);
+  }, [applyDeepLinkHash]);
+
+  const handleToggleFoundationComplete = (lessonId: string) => {
+    setCompletedFoundationIds((prev) =>
+      prev.includes(lessonId) ? prev.filter((id) => id !== lessonId) : [...prev, lessonId]
+    );
+  };
+
+  const handleOpenQuestionFocus = (selection: QuestionFocusSelection) => {
+    setSelectedPackId('all');
+    setBankInitialCategory('all');
+    setBankFocusSelection(selection);
+    setActiveTab('bank');
+    if (typeof window !== 'undefined') {
+      window.location.hash =
+        selection.questionIds.length === 1
+          ? `#/q/${selection.questionIds[0]}`
+          : `#/set/${selection.questionIds.join(',')}`;
+    }
+  };
+
+  const handleStartFocusedQuiz = (quizQuestions: Question[], title: string) => {
+    if (quizQuestions.length === 0) return;
+    setCustomExamSession({ questions: quizQuestions, title });
+    setActiveTab('exam');
+  };
+
+  const handleSelectNavTab = (tab: NavTab) => {
+    if (tab !== 'bank') {
+      setBankFocusSelection(null);
+    }
+    setActiveTab(tab);
+    if (typeof window !== 'undefined' && window.location.hash && window.location.hash !== '#/admin') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  };
+
   const handleSelectPack = (packId: string) => {
+    setBankFocusSelection(null);
     setSelectedPackId(packId);
     setBankInitialCategory('all');
     setActiveTab('bank');
+    if (typeof window !== 'undefined' && window.location.hash && window.location.hash !== '#/admin') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
   };
 
   const safeTab: NavTab =
@@ -247,7 +366,7 @@ export function App() {
   return (
     <AppShell
       activeTab={safeTab}
-      onSelectTab={setActiveTab}
+      onSelectTab={handleSelectNavTab}
       theme={theme}
       onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
       mathFont={mathFont}
@@ -268,8 +387,9 @@ export function App() {
           audit={audit}
           solvedMap={solvedMap}
           isAdmin={effectiveIsAdmin}
-          onNavigate={setActiveTab}
+          onNavigate={handleSelectNavTab}
           onJumpToCategory={(cat) => {
+            setBankFocusSelection(null);
             setBankInitialCategory(cat);
             setActiveTab('bank');
           }}
@@ -281,14 +401,40 @@ export function App() {
         />
       )}
 
+      {safeTab === 'foundations' && (
+        <FoundationsView
+          questions={unifiedBank.questions}
+          initialLessonId={activeFoundationLessonId}
+          completedLessonIds={completedFoundationIds}
+          onToggleCompleteLesson={handleToggleFoundationComplete}
+          onOpenQuestionFocus={handleOpenQuestionFocus}
+          onStartFocusedQuiz={handleStartFocusedQuiz}
+        />
+      )}
+
       {safeTab === 'bank' && (
         <QuestionBankView
-          key={`${bankInitialCategory}-${selectedPackId}`}
+          key={`${bankInitialCategory}-${selectedPackId}-${bankFocusSelection?.questionIds.join(',') ?? 'all'}`}
           packs={unifiedBank.packs}
           questions={unifiedBank.questions}
           initialCategory={bankInitialCategory}
           selectedPackId={selectedPackId}
-          onChangePack={setSelectedPackId}
+          onChangePack={(id) => {
+            setBankFocusSelection(null);
+            setSelectedPackId(id);
+          }}
+          focusedSelection={bankFocusSelection}
+          onClearFocusSelection={() => {
+            setBankFocusSelection(null);
+            if (typeof window !== 'undefined' && window.location.hash && window.location.hash !== '#/admin') {
+              window.history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+          }}
+          onReturnToFoundations={(lessonId) => {
+            setBankFocusSelection(null);
+            if (lessonId) setActiveFoundationLessonId(lessonId);
+            setActiveTab('foundations');
+          }}
           bookmarks={bookmarks}
           isAdmin={effectiveIsAdmin}
           onToggleBookmark={handleToggleBookmark}
@@ -301,6 +447,8 @@ export function App() {
           questions={unifiedBank.questions}
           autoStartFull={autoStartExam}
           onConsumeAutoStart={() => setAutoStartExam(false)}
+          customSession={customExamSession}
+          onConsumeCustomSession={() => setCustomExamSession(null)}
           onRecordAnswer={handleRecordAnswer}
         />
       )}

@@ -3,6 +3,11 @@ import { DIAGRAM_REGISTRY } from '../components/diagrams/DiagramRenderer';
 import { validateMathSyntax } from '../components/math/mathParser';
 import { PACK_99 } from '../data/packs/pack-99';
 import { PACK_100 } from '../data/packs/pack-100';
+import {
+  FOUNDATION_LESSONS,
+  FOUNDATION_TRACKS,
+  resolveLessonQuestions,
+} from '../data/foundations';
 import { CHOICE_KEYS, Question, TestPack } from '../types/qudrat';
 import {
   auditQuestionBank,
@@ -214,5 +219,52 @@ describe('Mihwar Qudrat Platform - Packs 99 & 100 & Core Engines', () => {
         (l) => l.relation === 'same_diagram' && l.targetOriginNumber === 3
       )
     ).toBe(true);
+  });
+
+  it('validates comprehensive Foundations curriculum math syntax and 100% coverage of Packs 99 & 100', () => {
+    const unified = buildUnifiedBank([PACK_99, PACK_100]);
+    const coveredIds = new Set<string>();
+
+    expect(FOUNDATION_LESSONS.length).toBeGreaterThanOrEqual(15);
+
+    for (const lesson of FOUNDATION_LESSONS) {
+      expect(FOUNDATION_TRACKS[lesson.trackId]).toBeDefined();
+      expect(lesson.rules.length).toBeGreaterThan(0);
+
+      const textsToValidate = [
+        lesson.summary,
+        ...lesson.rules.flatMap((r) => [
+          r.title,
+          r.formula ?? '',
+          r.explanation,
+          r.quickTip ?? '',
+          r.workedExample?.problem ?? '',
+          r.workedExample?.solution ?? '',
+        ]),
+      ];
+
+      for (const txt of textsToValidate) {
+        for (const expr of extractMathExpressions(txt)) {
+          const check = validateMathSyntax(expr);
+          expect(check.valid, `Foundation math error in ${lesson.id}: "${expr}" -> ${check.error}`).toBe(
+            true
+          );
+        }
+      }
+
+      for (const qId of lesson.linkedQuestionIds) {
+        expect(unified.questionsById[qId], `Missing linked question "${qId}" in ${lesson.id}`).toBeDefined();
+      }
+
+      const resolved = resolveLessonQuestions(lesson, unified.questions);
+      resolved.forEach((q) => coveredIds.add(q.id));
+    }
+
+    // Every single question in the unified bank must be linked to at least one Foundation unit
+    for (const q of unified.questions) {
+      expect(coveredIds.has(q.id), `Question "${q.id}" is missing from Foundations curriculum`).toBe(
+        true
+      );
+    }
   });
 });

@@ -1,0 +1,645 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  BookOpenCheck,
+  Check,
+  CheckCircle2,
+  CheckSquare,
+  Clock,
+  Copy,
+  ExternalLink,
+  GraduationCap,
+  Layers,
+  Play,
+  Search,
+  Sparkles,
+  Square,
+  Zap,
+} from 'lucide-react';
+import {
+  FOUNDATION_LESSONS,
+  FOUNDATION_TRACKS,
+  resolveLessonQuestions,
+} from '../../data/foundations';
+import {
+  FoundationLesson,
+  FoundationTrackId,
+  QuestionFocusSelection,
+} from '../../types/foundations';
+import { CATEGORY_META, NormalizedQuestion } from '../../types/qudrat';
+import { normalizeArabic, toArabicDigits } from '../../utils/arabicNumbers';
+import { RichArabicText } from '../math/RichArabicText';
+
+interface FoundationsViewProps {
+  questions: NormalizedQuestion[];
+  initialLessonId?: string | null;
+  completedLessonIds: string[];
+  onToggleCompleteLesson: (lessonId: string) => void;
+  onOpenQuestionFocus: (selection: QuestionFocusSelection) => void;
+  onStartFocusedQuiz: (questions: NormalizedQuestion[], title: string) => void;
+}
+
+const LEVEL_META: Record<FoundationLesson['level'], { label: string; cls: string }> = {
+  essential: {
+    label: 'تأسيس أساسي',
+    cls: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
+  },
+  intermediate: {
+    label: 'مهارة متوسطة',
+    cls: 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25',
+  },
+  advanced: {
+    label: 'مهارة متقدمة',
+    cls: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25',
+  },
+};
+
+function buildShareUrl(hashPath: string): string {
+  if (typeof window === 'undefined') return hashPath;
+  return `${window.location.origin}${window.location.pathname}${hashPath}`;
+}
+
+export const FoundationsView: React.FC<FoundationsViewProps> = ({
+  questions,
+  initialLessonId = null,
+  completedLessonIds,
+  onToggleCompleteLesson,
+  onOpenQuestionFocus,
+  onStartFocusedQuiz,
+}) => {
+  const [selectedTrack, setSelectedTrack] = useState<FoundationTrackId | 'all'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeLessonId, setActiveLessonId] = useState<string>(
+    initialLessonId && FOUNDATION_LESSONS.some((l) => l.id === initialLessonId)
+      ? initialLessonId
+      : FOUNDATION_LESSONS[0].id
+  );
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (initialLessonId && FOUNDATION_LESSONS.some((l) => l.id === initialLessonId)) {
+      setActiveLessonId(initialLessonId);
+    }
+  }, [initialLessonId]);
+
+  const filteredLessons = useMemo(() => {
+    const qNorm = normalizeArabic(searchQuery);
+    return FOUNDATION_LESSONS.filter((lesson) => {
+      if (selectedTrack !== 'all' && lesson.trackId !== selectedTrack) return false;
+      if (!qNorm) return true;
+      const rulesHay = lesson.rules
+        .map((r) => `${r.title} ${r.explanation} ${r.quickTip ?? ''}`)
+        .join(' ');
+      const hay = normalizeArabic(`${lesson.title} ${lesson.subtitle} ${lesson.summary} ${rulesHay}`);
+      return hay.includes(qNorm);
+    });
+  }, [selectedTrack, searchQuery]);
+
+  const activeLesson = useMemo(() => {
+    return (
+      filteredLessons.find((l) => l.id === activeLessonId) ??
+      FOUNDATION_LESSONS.find((l) => l.id === activeLessonId) ??
+      filteredLessons[0] ??
+      FOUNDATION_LESSONS[0]
+    );
+  }, [filteredLessons, activeLessonId]);
+
+  // Reset custom selection when switching lesson
+  useEffect(() => {
+    setSelectedIds([]);
+  }, [activeLesson.id]);
+
+  const linkedQuestions = useMemo(
+    () => resolveLessonQuestions(activeLesson, questions),
+    [activeLesson, questions]
+  );
+
+  const selectedQuestionsList = useMemo(
+    () => linkedQuestions.filter((q) => selectedIds.includes(q.id)),
+    [linkedQuestions, selectedIds]
+  );
+
+  const activeTrackMeta = FOUNDATION_TRACKS[activeLesson.trackId];
+  const isCompleted = completedLessonIds.includes(activeLesson.id);
+  const completedCount = completedLessonIds.length;
+  const progressPct = Math.round((completedCount / FOUNDATION_LESSONS.length) * 100);
+
+  const handleCopy = (key: string, hashPath: string) => {
+    const fullUrl = buildShareUrl(hashPath);
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(fullUrl).catch(() => {});
+    }
+    setCopiedKey(key);
+    window.setTimeout(() => {
+      setCopiedKey((curr) => (curr === key ? null : curr));
+    }, 1800);
+  };
+
+  const toggleSelectQuestion = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedIds.length === linkedQuestions.length) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(linkedQuestions.map((q) => q.id));
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header Banner */}
+      <section className="rounded-3xl border border-slate-200 dark:border-cyan-500/30 bg-gradient-to-l from-white via-emerald-50/50 to-cyan-50/70 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950 p-6 shadow-sm space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+              <GraduationCap className="w-4 h-4" />
+              قسم التأسيس الشامل • مبني على النماذج المعتمدة والأساسيات المنهجية
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+              منهج التأسيس الكمي والربط المباشر بأسئلة النماذج
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              تعلّم القوانين والتكتيكات الذكية في {toArabicDigits(FOUNDATION_LESSONS.length)} وحدة شاملة، ثم انتقل مباشرةً عبر الرابط إلى أي سؤال أو مجموعة أسئلة من النماذج للتطبيق الفوري دون كشف الإجابة مسبقاً.
+            </p>
+          </div>
+
+          {/* Progress Card */}
+          <div className="shrink-0 w-full lg:w-72 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-950/70 p-4 space-y-2 shadow-sm">
+            <div className="flex items-center justify-between text-xs font-bold">
+              <span className="text-slate-600 dark:text-slate-300">إنجاز التأسيس</span>
+              <span className="text-emerald-600 dark:text-emerald-400">
+                {toArabicDigits(completedCount)} / {toArabicDigits(FOUNDATION_LESSONS.length)} درساً ({toArabicDigits(progressPct)}٪)
+              </span>
+            </div>
+            <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-l from-emerald-500 to-cyan-500 transition-all"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              يغطي جميع أسئلة النماذج المتاحة ({toArabicDigits(questions.length)} سؤالاً) + القواعد الأساسية الشاملة.
+            </p>
+          </div>
+        </div>
+
+        {/* Search & Track Filters */}
+        <div className="flex flex-col md:flex-row gap-3 pt-1">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="ابحث عن قاعدة، قانون، أو موضوع (مثل: فيثاغورس، نسبة، باقي، جذور، ساعة)..."
+              className="w-full pr-10 pl-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setSelectedTrack('all')}
+              className={`px-3 py-2 rounded-xl text-xs font-bold border transition-colors ${
+                selectedTrack === 'all'
+                  ? 'bg-slate-900 dark:bg-cyan-500 text-white border-transparent'
+                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              الكل ({toArabicDigits(FOUNDATION_LESSONS.length)})
+            </button>
+            {(Object.keys(FOUNDATION_TRACKS) as FoundationTrackId[]).map((tId) => {
+              const meta = FOUNDATION_TRACKS[tId];
+              const count = FOUNDATION_LESSONS.filter((l) => l.trackId === tId).length;
+              return (
+                <button
+                  key={tId}
+                  type="button"
+                  onClick={() => setSelectedTrack(tId)}
+                  className={`px-3 py-2 rounded-xl text-xs font-bold border transition-colors ${
+                    selectedTrack === tId
+                      ? 'bg-cyan-600 text-white border-transparent shadow-sm'
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-cyan-500/40'
+                  }`}
+                >
+                  {meta.label.split(' ')[0]} ({toArabicDigits(count)})
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Main Master-Detail Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-[330px_1fr] gap-5 items-start">
+        {/* Right Sidebar Syllabus List */}
+        <aside className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/85 p-3.5 space-y-2 shadow-sm lg:sticky lg:top-4 max-h-[75vh] overflow-y-auto">
+          <div className="px-2 py-1 flex items-center justify-between text-xs font-extrabold text-slate-500 dark:text-slate-400">
+            <span>وحدات التأسيس ({toArabicDigits(filteredLessons.length)})</span>
+            <span>الأسئلة المرتبطة</span>
+          </div>
+
+          {filteredLessons.length === 0 ? (
+            <div className="p-6 text-center text-xs text-slate-500">
+              لا توجد دروس مطابقة للبحث الحالي.
+            </div>
+          ) : (
+            filteredLessons.map((lesson) => {
+              const isActive = lesson.id === activeLesson.id;
+              const done = completedLessonIds.includes(lesson.id);
+              const qCount = resolveLessonQuestions(lesson, questions).length;
+              const lvl = LEVEL_META[lesson.level];
+              return (
+                <button
+                  key={lesson.id}
+                  type="button"
+                  onClick={() => setActiveLessonId(lesson.id)}
+                  className={`w-full text-right p-3 rounded-2xl border transition-all flex items-start justify-between gap-2.5 ${
+                    isActive
+                      ? 'bg-gradient-to-l from-cyan-500/15 to-emerald-500/10 border-cyan-500/45 shadow-sm'
+                      : 'border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                  }`}
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-center gap-1.5">
+                      {done ? (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                      ) : (
+                        <BookOpenCheck className="w-4 h-4 text-cyan-500 shrink-0" />
+                      )}
+                      <span className="text-sm font-extrabold text-slate-900 dark:text-white leading-snug">
+                        {lesson.title}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5 pr-5">
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${lvl.cls}`}>
+                        {lvl.label}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[10px] text-slate-500 dark:text-slate-400">
+                        <Clock className="w-3 h-3" />
+                        {toArabicDigits(lesson.estimatedMinutes)} د
+                      </span>
+                    </div>
+                  </div>
+                  <span
+                    className={`shrink-0 text-[11px] font-extrabold px-2 py-0.5 rounded-full ${
+                      isActive
+                        ? 'bg-cyan-600 text-white'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    {toArabicDigits(qCount)} س
+                  </span>
+                </button>
+              );
+            })
+          )}
+        </aside>
+
+        {/* Active Lesson Study Content */}
+        <div className="space-y-5 min-w-0">
+          {/* Lesson Header Card */}
+          <article className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/85 p-5 sm:p-6 shadow-sm space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${activeTrackMeta.badgeClass}`}>
+                    {activeTrackMeta.label}
+                  </span>
+                  <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${LEVEL_META[activeLesson.level].cls}`}>
+                    {LEVEL_META[activeLesson.level].label}
+                  </span>
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 inline-flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5" />
+                    الوقت المقترح: {toArabicDigits(activeLesson.estimatedMinutes)} دقيقة
+                  </span>
+                </div>
+                <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+                  {activeLesson.title}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                  {activeLesson.subtitle}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleCopy(`lesson-${activeLesson.id}`, `#/foundations/${activeLesson.id}`)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-cyan-500/40"
+                >
+                  {copiedKey === `lesson-${activeLesson.id}` ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-500" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                  {copiedKey === `lesson-${activeLesson.id}` ? 'تم نسخ رابط الدرس' : 'رابط الدرس'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onToggleCompleteLesson(activeLesson.id)}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-bold transition-all ${
+                    isCompleted
+                      ? 'bg-emerald-500 text-white border-emerald-500 shadow-sm'
+                      : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-500/40'
+                  }`}
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  {isCompleted ? 'تم الإتقان' : 'تحديد كمُتقن'}
+                </button>
+              </div>
+            </div>
+
+            <p className="text-sm text-slate-700 dark:text-slate-200 leading-loose bg-slate-50/90 dark:bg-slate-800/50 rounded-2xl p-4 border border-slate-100 dark:border-slate-800">
+              {activeLesson.summary}
+            </p>
+
+            {/* Rules & Laws Grid */}
+            <div className="space-y-4">
+              {activeLesson.rules.map((rule, idx) => (
+                <div
+                  key={`${activeLesson.id}-rule-${idx}`}
+                  className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/60 p-4 sm:p-5 space-y-3"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-7 h-7 rounded-xl bg-cyan-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                      {toArabicDigits(idx + 1)}
+                    </span>
+                    <h4 className="text-base font-extrabold text-slate-900 dark:text-white">
+                      {rule.title}
+                    </h4>
+                  </div>
+
+                  {rule.formula && (
+                    <div className="rounded-xl bg-white dark:bg-slate-950/70 border border-cyan-500/25 px-4 py-3 text-base font-bold text-cyan-800 dark:text-cyan-200 leading-loose overflow-x-auto">
+                      <RichArabicText text={rule.formula} />
+                    </div>
+                  )}
+
+                  <p className="text-sm text-slate-700 dark:text-slate-200 leading-loose">
+                    <RichArabicText text={rule.explanation} />
+                  </p>
+
+                  {rule.quickTip && (
+                    <div className="rounded-xl bg-amber-500/10 border border-amber-500/25 px-3.5 py-2.5 text-xs sm:text-sm text-amber-900 dark:text-amber-200 leading-relaxed flex items-start gap-2">
+                      <Zap className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                      <div>
+                        <span className="font-extrabold ml-1">تكتيك ذكي:</span>
+                        <RichArabicText text={rule.quickTip} />
+                      </div>
+                    </div>
+                  )}
+
+                  {rule.workedExample && (
+                    <div className="rounded-xl bg-emerald-500/5 border border-emerald-500/20 px-3.5 py-3 space-y-1.5 text-xs sm:text-sm">
+                      <div className="font-bold text-slate-800 dark:text-slate-100">
+                        <span className="text-emerald-700 dark:text-emerald-300 font-extrabold ml-1">
+                          مثال تطبيقي:
+                        </span>
+                        <RichArabicText text={rule.workedExample.problem} />
+                      </div>
+                      <div className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                        <span className="font-extrabold text-cyan-700 dark:text-cyan-300 ml-1">
+                          الحل:
+                        </span>
+                        <RichArabicText text={rule.workedExample.solution} />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </article>
+
+          {/* Direct Linked Questions & Custom Selection Hub */}
+          <section className="rounded-3xl border border-cyan-500/30 bg-white dark:bg-slate-900/85 p-5 sm:p-6 shadow-sm space-y-4">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div>
+                <h4 className="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-cyan-500" />
+                  التطبيق المباشر على أسئلة النماذج ({toArabicDigits(linkedQuestions.length)} سؤالاً)
+                </h4>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  افتح سؤالاً واحداً أو حدد مجموعة أسئلة من اختيارك للتدريب أو نسخ رابطها المباشر (دون كشف الإجابة مسبقاً)
+                </p>
+              </div>
+
+              {linkedQuestions.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenQuestionFocus({
+                        questionIds: linkedQuestions.map((q) => q.id),
+                        title: `أسئلة درس: ${activeLesson.title}`,
+                        fromFoundations: true,
+                        lessonId: activeLesson.id,
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold shadow-sm transition-colors"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    تدرّب على الكل ({toArabicDigits(linkedQuestions.length)})
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onStartFocusedQuiz(linkedQuestions, activeLesson.title)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition-colors"
+                  >
+                    <Play className="w-3.5 h-3.5" />
+                    اختبار سريع للدرس
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleCopy(
+                        `set-${activeLesson.id}`,
+                        `#/set/${linkedQuestions.map((q) => q.id).join(',')}`
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-cyan-500/50"
+                  >
+                    {copiedKey === `set-${activeLesson.id}` ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-500" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    {copiedKey === `set-${activeLesson.id}` ? 'تم النسخ' : 'نسخ رابط المجموعة'}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Trainee Custom Multi-Select Bar */}
+            {linkedQuestions.length > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5">
+                <button
+                  type="button"
+                  onClick={toggleSelectAll}
+                  className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-cyan-600"
+                >
+                  {selectedIds.length === linkedQuestions.length ? (
+                    <CheckSquare className="w-4 h-4 text-cyan-600" />
+                  ) : (
+                    <Square className="w-4 h-4 text-slate-400" />
+                  )}
+                  {selectedIds.length === linkedQuestions.length
+                    ? 'إلغاء تحديد الكل'
+                    : 'تحديد جميع الأسئلة'}
+                </button>
+
+                {selectedIds.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-extrabold text-cyan-700 dark:text-cyan-300">
+                      تم تحديد {toArabicDigits(selectedIds.length)} سؤال
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onOpenQuestionFocus({
+                          questionIds: selectedIds,
+                          title: `مجموعة مختارة (${toArabicDigits(selectedIds.length)} سؤال) — ${activeLesson.title}`,
+                          fromFoundations: true,
+                          lessonId: activeLesson.id,
+                        })
+                      }
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      فتح المحدد
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onStartFocusedQuiz(
+                          selectedQuestionsList,
+                          `تدريب مختار (${activeLesson.title})`
+                        )
+                      }
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold"
+                    >
+                      <Play className="w-3.5 h-3.5" />
+                      اختبار المحدد
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleCopy(`custom-${activeLesson.id}`, `#/set/${selectedIds.join(',')}`)
+                      }
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-200"
+                    >
+                      {copiedKey === `custom-${activeLesson.id}` ? (
+                        <Check className="w-3.5 h-3.5 text-emerald-500" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
+                      {copiedKey === `custom-${activeLesson.id}` ? 'تم النسخ' : 'نسخ رابط المحدد'}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Question Link Cards */}
+            <div className="space-y-2.5">
+              {linkedQuestions.map((q) => {
+                const isSelected = selectedIds.includes(q.id);
+                const catMeta = CATEGORY_META[q.category];
+                return (
+                  <div
+                    key={q.id}
+                    className={`rounded-2xl border p-3.5 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                      isSelected
+                        ? 'border-cyan-500 bg-cyan-500/5'
+                        : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 hover:border-cyan-500/40'
+                    }`}
+                  >
+                    <div className="flex items-start gap-3 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => toggleSelectQuestion(q.id)}
+                        aria-label={`تحديد سؤال ${q.originalNumber}`}
+                        className="mt-0.5 text-slate-400 hover:text-cyan-600 shrink-0"
+                      >
+                        {isSelected ? (
+                          <CheckSquare className="w-5 h-5 text-cyan-600" />
+                        ) : (
+                          <Square className="w-5 h-5" />
+                        )}
+                      </button>
+
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold">
+                            نموذج {toArabicDigits(q.origin.packCode)} • س{toArabicDigits(q.origin.originalNumber)}
+                          </span>
+                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${catMeta.badgeClass}`}>
+                            {q.subSkill}
+                          </span>
+                          {q.appearances.length > 1 && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
+                              <Layers className="w-3 h-3" />
+                              {toArabicDigits(q.appearances.length)} نماذج
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-sm font-bold text-slate-800 dark:text-slate-100 leading-relaxed">
+                          <RichArabicText text={q.prompt} />
+                          {q.comparisonValues && (
+                            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-2">
+                              (<RichArabicText text={q.comparisonValues.first} /> مقابل{' '}
+                              <RichArabicText text={q.comparisonValues.second} />)
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onOpenQuestionFocus({
+                            questionIds: [q.id],
+                            title: `نموذج ${toArabicDigits(q.origin.packCode)} • سؤال ${toArabicDigits(q.origin.originalNumber)}`,
+                            fromFoundations: true,
+                            lessonId: activeLesson.id,
+                          })
+                        }
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-cyan-500/40 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500 hover:text-white text-xs font-bold transition-colors"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        فتح السؤال
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(`q-${q.id}`, `#/q/${q.id}`)}
+                        title="نسخ الرابط المباشر للسؤال"
+                        className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-cyan-600 hover:border-cyan-500/40 bg-white dark:bg-slate-800"
+                      >
+                        {copiedKey === `q-${q.id}` ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-500" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+};
