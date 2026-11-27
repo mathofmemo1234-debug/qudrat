@@ -1,0 +1,494 @@
+import React from 'react';
+
+function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number): [number, number] {
+  const rad = ((angleDeg - 90) * Math.PI) / 180;
+  return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+}
+
+function sectorPath(cx: number, cy: number, r: number, startDeg: number, endDeg: number): string {
+  const [sx, sy] = polarToCartesian(cx, cy, r, startDeg);
+  const [ex, ey] = polarToCartesian(cx, cy, r, endDeg);
+  const largeArc = endDeg - startDeg > 180 ? 1 : 0;
+  return `M ${cx} ${cy} L ${sx.toFixed(2)} ${sy.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${ex.toFixed(2)} ${ey.toFixed(2)} Z`;
+}
+
+export const Q02SavingsBar: React.FC = () => {
+  const bars = [
+    { label: '٢٠٠ - ٤٠٠', val: 3 },
+    { label: '٤٠١ - ٦٠٠', val: 5 },
+    { label: '٦٠١ - ٨٠٠', val: 9 },
+    { label: '٨٠١ - ١٠٠٠', val: 1 },
+  ];
+  const chartLeft = 48;
+  const chartBottom = 185;
+  const chartTop = 26;
+  const stepY = (chartBottom - chartTop) / 9;
+
+  return (
+    <svg viewBox="0 0 360 225" className="w-full max-w-[360px] h-auto text-slate-800 dark:text-slate-100">
+      <text x="48" y="17" textAnchor="middle" className="fill-current text-[12px] font-bold">
+        عدد الطلاب
+      </text>
+      {/* Grid & Y labels */}
+      {Array.from({ length: 10 }, (_, v) => {
+        const y = chartBottom - v * stepY;
+        return (
+          <g key={v}>
+            <line
+              x1={chartLeft}
+              y1={y}
+              x2="316"
+              y2={y}
+              stroke="currentColor"
+              strokeOpacity={v === 0 ? 0.65 : 0.16}
+              strokeWidth={v === 0 ? 1.8 : 1}
+            />
+            <text x="38" y={y + 4} textAnchor="end" className="fill-current text-[11px] font-medium">
+              {v === 0 ? '٠' : '٠١٢٣٤٥٦٧٨٩'[v]}
+            </text>
+          </g>
+        );
+      })}
+      {/* Y axis line */}
+      <line x1={chartLeft} y1={chartTop} x2={chartLeft} y2={chartBottom} stroke="currentColor" strokeOpacity="0.65" strokeWidth="1.8" />
+      {/* Bars */}
+      {bars.map((b, i) => {
+        const x = 68 + i * 62;
+        const h = b.val * stepY;
+        const y = chartBottom - h;
+        return (
+          <g key={b.label}>
+            <rect x={x} y={y} width="32" height={h} rx="3" fill="#2563eb" fillOpacity="0.88" />
+            <text x={x + 16} y="204" textAnchor="middle" className="fill-current text-[11px] font-semibold">
+              {b.label}
+            </text>
+          </g>
+        );
+      })}
+      <text x="336" y="190" textAnchor="middle" className="fill-current text-[12px] font-bold">
+        المبلغ
+      </text>
+    </svg>
+  );
+};
+
+export const Q07MajorsPie: React.FC = () => {
+  // 20% طبية (0..72), 25% هندسية (72..162), 10% أدبية (162..198), 20% إدارة أعمال (198..270), 25% عسكرية (270..360)
+  const sectors = [
+    { start: 0, end: 72, color: 'rgba(6,182,212,0.16)', title: 'طبية', pct: '٢٠ ٪', rLabel: 52 },
+    { start: 72, end: 162, color: 'rgba(139,92,246,0.16)', title: 'هندسية', pct: '٢٥ ٪', rLabel: 54 },
+    { start: 162, end: 198, color: 'rgba(16,185,129,0.16)', title: 'أدبية', pct: '١٠ ٪', rLabel: 62 },
+    { start: 198, end: 270, color: 'rgba(245,158,11,0.16)', title: 'إدارة أعمال', pct: '٢٠ ٪', rLabel: 54 },
+    { start: 270, end: 360, color: 'rgba(244,63,94,0.16)', title: 'عسكرية', pct: '٢٥ ٪', rLabel: 54 },
+  ];
+
+  return (
+    <svg viewBox="0 0 230 220" className="w-full max-w-[230px] h-auto text-slate-800 dark:text-slate-100">
+      {sectors.map((s) => {
+        const mid = (s.start + s.end) / 2;
+        const [lx, ly] = polarToCartesian(115, 110, s.rLabel, mid);
+        return (
+          <g key={s.title}>
+            <path d={sectorPath(115, 110, 92, s.start, s.end)} fill={s.color} stroke="currentColor" strokeWidth="2.1" />
+            <text x={lx} y={ly - 6} textAnchor="middle" className="fill-current text-[12px] font-bold">
+              {s.title}
+            </text>
+            <text x={lx} y={ly + 11} textAnchor="middle" className="fill-current text-[12px] font-bold">
+              {s.pct}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+};
+
+export const Q10PlantLine: React.FC = () => {
+  const pts: [number, number][] = [
+    [1, 1],
+    [2, 2],
+    [3, 4],
+    [4, 5],
+    [5, 7],
+    [6, 12],
+    [7, 14],
+  ];
+  const left = 46;
+  const bottom = 200;
+  const top = 22;
+  const stepY = (bottom - top) / 15;
+  const xForDay = (d: number) => 68 + (d - 1) * 44;
+  const yForCm = (cm: number) => bottom - cm * stepY;
+
+  const polyPoints = pts.map(([d, c]) => `${xForDay(d)},${yForCm(c).toFixed(1)}`).join(' ');
+  const arabicDays = ['', '١', '٢', '٣', '٤', '٥', '٦', '٧'];
+
+  return (
+    <svg viewBox="0 0 385 235" className="w-full max-w-[380px] h-auto text-slate-800 dark:text-slate-100">
+      <text x="58" y="15" textAnchor="middle" className="fill-current text-[12px] font-bold">
+        سنتيمتر
+      </text>
+      {Array.from({ length: 16 }, (_, v) => {
+        const y = yForCm(v);
+        return (
+          <g key={v}>
+            <line
+              x1={left}
+              y1={y}
+              x2="352"
+              y2={y}
+              stroke="currentColor"
+              strokeOpacity={v === 0 ? 0.65 : 0.16}
+              strokeWidth={v === 0 ? 1.8 : 1}
+            />
+            <text x="38" y={y + 4} textAnchor="end" className="fill-current text-[10px]">
+              {String(v).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)])}
+            </text>
+          </g>
+        );
+      })}
+      <polyline fill="none" stroke="#0284c7" strokeWidth="2.6" points={polyPoints} />
+      {pts.map(([d, c]) => (
+        <g key={d}>
+          <circle cx={xForDay(d)} cy={yForCm(c)} r="4.2" fill="#0ea5e9" stroke="white" strokeWidth="1.2" />
+          <text x={xForDay(d)} y="218" textAnchor="middle" className="fill-current text-[12px] font-semibold">
+            {arabicDays[d]}
+          </text>
+        </g>
+      ))}
+      <text x="366" y="204" textAnchor="middle" className="fill-current text-[12px] font-bold">
+        اليوم
+      </text>
+    </svg>
+  );
+};
+
+export const Q13VitaminTable: React.FC = () => {
+  const rows = [
+    { fruit: 'كيوي', vit: '٩٠' },
+    { fruit: 'يوسفي', vit: '٢٥' },
+    { fruit: 'جوافة', vit: '١٦٥' },
+    { fruit: 'مانجا', vit: '٦٠' },
+  ];
+  return (
+    <div className="w-full max-w-[300px] overflow-hidden rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm">
+      <table className="w-full text-center text-sm border-collapse" dir="rtl">
+        <thead>
+          <tr className="bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 font-bold">
+            <th className="py-2.5 px-4 border-b border-l border-slate-300 dark:border-slate-700">الفاكهة</th>
+            <th className="py-2.5 px-4 border-b border-slate-300 dark:border-slate-700">فيتامين ج</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.fruit} className="border-b last:border-b-0 border-slate-200 dark:border-slate-800">
+              <td className="py-2 px-4 border-l border-slate-200 dark:border-slate-800 font-semibold text-slate-800 dark:text-slate-100">
+                {r.fruit}
+              </td>
+              <td className="py-2 px-4 font-bold text-cyan-600 dark:text-cyan-300">{r.vit}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
+export const Q17RegionsBar: React.FC = () => {
+  const items = [
+    { name: 'مكة', val: 169, label: '١٦٩' },
+    { name: 'الرياض', val: 103, label: '١٠٣' },
+    { name: 'الحدود\nالشمالية', val: 4, label: '٤' },
+    { name: 'عسير', val: 3, label: '٣' },
+    { name: 'نجران', val: 12, label: '١٢' },
+  ];
+  const bottom = 165;
+  const maxH = 122;
+
+  return (
+    <svg viewBox="0 0 360 215" className="w-full max-w-[360px] h-auto text-slate-800 dark:text-slate-100">
+      <line x1="25" y1="22" x2="25" y2={bottom} stroke="currentColor" strokeWidth="1.6" strokeOpacity="0.65" />
+      <line x1="25" y1={bottom} x2="342" y2={bottom} stroke="currentColor" strokeWidth="1.6" strokeOpacity="0.65" />
+      {items.map((item, idx) => {
+        const x = 44 + idx * 60;
+        const h = Math.max(4, (item.val / 169) * maxH);
+        const y = bottom - h;
+        const lines = item.name.split('\n');
+        return (
+          <g key={item.name}>
+            <rect x={x} y={y} width="30" height={h} rx="3" fill="#2563eb" fillOpacity="0.9" />
+            <text x={x + 15} y={y - 6} textAnchor="middle" className="fill-current text-[12px] font-bold">
+              {item.label}
+            </text>
+            {lines.map((ln, li) => (
+              <text
+                key={ln}
+                x={x + 15}
+                y={bottom + 17 + li * 14}
+                textAnchor="middle"
+                className="fill-current text-[12px] font-semibold"
+              >
+                {ln}
+              </text>
+            ))}
+          </g>
+        );
+      })}
+    </svg>
+  );
+};
+
+export const Q19StudentsScatter: React.FC = () => {
+  const left = 44;
+  const right = 278;
+  const bottom = 185;
+  const top = 28;
+  const stepX = (right - left) / 9;
+  const stepY = (bottom - top) / 9;
+
+  const toX = (v: number) => left + (v / 10) * stepX;
+  const toY = (v: number) => bottom - (v / 10) * stepY;
+
+  const points = [
+    { label: 'أ', x: 40, y: 70, dy: -8, dx: -10 },
+    { label: 'ب', x: 40, y: 60, dy: 4, dx: -12 },
+    { label: 'ج', x: 60, y: 80, dy: -10, dx: 0 },
+    { label: 'هـ', x: 70, y: 60, dy: -10, dx: 0 },
+    { label: 'د', x: 80, y: 80, dy: -10, dx: 4 },
+  ];
+  const arabicTens = ['٠', '١٠', '٢٠', '٣٠', '٤٠', '٥٠', '٦٠', '٧٠', '٨٠', '٩٠'];
+
+  return (
+    <svg viewBox="0 0 385 225" className="w-full max-w-[390px] h-auto text-slate-800 dark:text-slate-100">
+      <text x="42" y="16" textAnchor="middle" className="fill-current text-[12px] font-bold">
+        الاختبار الثاني
+      </text>
+      {/* Grid */}
+      {arabicTens.map((lbl, i) => {
+        const y = toY(i * 10);
+        const x = toX(i * 10);
+        return (
+          <g key={lbl}>
+            <line x1={left} y1={y} x2={right} y2={y} stroke="currentColor" strokeOpacity={i === 0 ? 0.65 : 0.16} strokeWidth={i === 0 ? 1.6 : 1} />
+            <text x={left - 6} y={y + 4} textAnchor="end" className="fill-current text-[10px]">
+              {lbl}
+            </text>
+            {i > 0 && (
+              <>
+                <line x1={x} y1={top} x2={x} y2={bottom} stroke="currentColor" strokeOpacity="0.18" strokeDasharray="2 2" />
+                <text x={x} y={bottom + 16} textAnchor="middle" className="fill-current text-[10px]">
+                  {lbl}
+                </text>
+              </>
+            )}
+          </g>
+        );
+      })}
+      <line x1={left} y1={top} x2={left} y2={bottom} stroke="currentColor" strokeOpacity="0.65" strokeWidth="1.6" />
+      {/* Points */}
+      {points.map((p) => (
+        <g key={p.label}>
+          <circle cx={toX(p.x)} cy={toY(p.y)} r="4.5" fill="#06b6d4" stroke="currentColor" strokeWidth="1.3" />
+          <text
+            x={toX(p.x) + p.dx}
+            y={toY(p.y) + p.dy}
+            textAnchor="middle"
+            className="fill-current text-[13px] font-bold"
+          >
+            {p.label}
+          </text>
+        </g>
+      ))}
+      <text x="330" y={bottom + 16} textAnchor="middle" className="fill-current text-[12px] font-bold">
+        الاختبار الأول
+      </text>
+      {/* Legend */}
+      <g className="fill-current text-[12px] font-semibold" textAnchor="start">
+        <text x="294" y="46">ب = بندر</text>
+        <text x="294" y="72">أ = أحمد</text>
+        <text x="294" y="98">ج = جمال</text>
+        <text x="294" y="124">هـ = هشام</text>
+        <text x="294" y="150">د = داود</text>
+      </g>
+    </svg>
+  );
+};
+
+export const Q21ExpensesPie: React.FC = () => {
+  // Angles clockwise from 12 o'clock:
+  // 270..360 (25%) + 0..36 (10%) = 270..396 (35% أخرى)
+  // 36..90 (15% طعام)
+  // 90..126 (10% ماء)
+  // 126..158.4 (9% خدمات)
+  // 158.4..270 (31% الإيجار - unlabeled %)
+  const sectors = [
+    { start: -90, end: 36, color: 'rgba(6,182,212,0.14)', t1: 'أخرى', t2: '٣٥ ٪', r: 52 },
+    { start: 36, end: 90, color: 'rgba(139,92,246,0.14)', t1: 'طعام', t2: '١٥ ٪', r: 56 },
+    { start: 90, end: 126, color: 'rgba(16,185,129,0.14)', t1: 'ماء', t2: '١٠ ٪', r: 58 },
+    { start: 126, end: 158.4, color: 'rgba(245,158,11,0.18)', t1: 'خدمات', t2: '٩ ٪', r: 58 },
+    { start: 158.4, end: 270, color: 'rgba(148,163,184,0.14)', t1: 'الإيجار', t2: '', r: 50 },
+  ];
+
+  return (
+    <svg viewBox="0 0 230 220" className="w-full max-w-[230px] h-auto text-slate-800 dark:text-slate-100">
+      {sectors.map((s) => {
+        const mid = (s.start + s.end) / 2;
+        const [lx, ly] = polarToCartesian(115, 110, s.r, mid);
+        return (
+          <g key={s.t1}>
+            <path d={sectorPath(115, 110, 92, s.start, s.end)} fill={s.color} stroke="currentColor" strokeWidth="2.1" />
+            <text x={lx} y={s.t2 ? ly - 5 : ly + 4} textAnchor="middle" className="fill-current text-[12px] font-bold">
+              {s.t1}
+            </text>
+            {s.t2 && (
+              <text x={lx} y={ly + 11} textAnchor="middle" className="fill-current text-[12px] font-bold">
+                {s.t2}
+              </text>
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  );
+};
+
+export const Q24MessagesLine: React.FC = () => {
+  const data = [
+    { year: '١٤٢٦', val: 8 },
+    { year: '١٤٢٧', val: 10 },
+    { year: '١٤٢٨', val: 12 },
+    { year: '١٤٣٠', val: 14 },
+  ];
+  const left = 46;
+  const bottom = 185;
+  const top = 30;
+  const stepY = (bottom - top) / 16;
+  const xAt = (i: number) => 84 + i * 66;
+  const yAt = (v: number) => bottom - v * stepY;
+
+  const poly = data.map((d, i) => `${xAt(i)},${yAt(d.val).toFixed(1)}`).join(' ');
+  const yLabels = [0, 2, 4, 6, 8, 10, 12, 14, 16];
+  const toAr = (n: number) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+
+  return (
+    <svg viewBox="0 0 340 220" className="w-full max-w-[340px] h-auto text-slate-800 dark:text-slate-100">
+      <text x="108" y="16" textAnchor="middle" className="fill-current text-[12px] font-bold">
+        عدد الرسائل بالمئات
+      </text>
+      {yLabels.map((v) => {
+        const y = yAt(v);
+        return (
+          <g key={v}>
+            <line x1={left} y1={y} x2="316" y2={y} stroke="currentColor" strokeOpacity={v === 0 ? 0.65 : 0.16} strokeWidth={v === 0 ? 1.6 : 1} />
+            <text x="38" y={y + 4} textAnchor="end" className="fill-current text-[11px]">
+              {toAr(v)}
+            </text>
+          </g>
+        );
+      })}
+      <line x1={left} y1={top} x2={left} y2={bottom} stroke="currentColor" strokeOpacity="0.65" strokeWidth="1.6" />
+      <polyline fill="none" stroke="#06b6d4" strokeWidth="2.6" points={poly} />
+      {data.map((d, i) => (
+        <g key={d.year}>
+          <rect x={xAt(i) - 3.5} y={yAt(d.val) - 3.5} width="7" height="7" fill="#0ea5e9" stroke="currentColor" strokeWidth="1" />
+          <line x1={xAt(i)} y1={bottom - 4} x2={xAt(i)} y2={bottom + 6} stroke="currentColor" strokeWidth="1.5" />
+          <text x={xAt(i)} y={bottom + 22} textAnchor="middle" className="fill-current text-[12px] font-semibold">
+            {d.year}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+};
+
+export const Q37WeatherPie: React.FC = () => (
+  <svg viewBox="0 0 230 220" className="w-full max-w-[230px] h-auto text-slate-800 dark:text-slate-100">
+    {/* ممطر = top 50% (-90 to 90) */}
+    <path d={sectorPath(115, 110, 90, -90, 90)} fill="rgba(6,182,212,0.14)" stroke="currentColor" strokeWidth="2.2" />
+    {/* غائم = bottom-right 25% (90 to 180) */}
+    <path d={sectorPath(115, 110, 90, 90, 180)} fill="rgba(148,163,184,0.16)" stroke="currentColor" strokeWidth="2.2" />
+    {/* معتدل = 180 to 225 */}
+    <path d={sectorPath(115, 110, 90, 180, 225)} fill="rgba(16,185,129,0.14)" stroke="currentColor" strokeWidth="2.2" />
+    {/* مشمس = 225 to 270 */}
+    <path d={sectorPath(115, 110, 90, 225, 270)} fill="rgba(245,158,11,0.16)" stroke="currentColor" strokeWidth="2.2" />
+    {/* Right-angle marker in غائم (90° sector) */}
+    <rect x="115" y="110" width="14" height="14" className="fill-current" />
+    <g className="fill-current text-[13px] font-bold" textAnchor="middle">
+      <text x="115" y="72">ممطر</text>
+      <text x="155" y="150">غائم</text>
+      <text x="93" y="162" transform="rotate(-58 93 162)">معتدل</text>
+      <text x="64" y="128">مشمس</text>
+    </g>
+  </svg>
+);
+
+export const Q46SportsPie: React.FC = () => {
+  // المرونة 60° (145..205), رفع الأثقال (35..145), الجري (-50..35), المشي (-105..-50), unlabeled (-155..-105)
+  const sectors = [
+    { start: -45, end: 40, color: 'rgba(6,182,212,0.14)', label: 'الجري', r: 58 },
+    { start: 40, end: 140, color: 'rgba(139,92,246,0.14)', label: 'رفع الأثقال', r: 52 },
+    { start: 140, end: 200, color: 'rgba(16,185,129,0.18)', label: 'المرونة', sub: '٦٠°', r: 54 },
+    { start: 200, end: 260, color: 'rgba(148,163,184,0.12)', label: '', r: 50 },
+    { start: 260, end: 315, color: 'rgba(245,158,11,0.14)', label: 'المشي', r: 56 },
+  ];
+
+  return (
+    <svg viewBox="0 0 230 220" className="w-full max-w-[230px] h-auto text-slate-800 dark:text-slate-100">
+      {sectors.map((s, idx) => {
+        const mid = (s.start + s.end) / 2;
+        const [lx, ly] = polarToCartesian(115, 110, s.r, mid);
+        return (
+          <g key={idx}>
+            <path d={sectorPath(115, 110, 90, s.start, s.end)} fill={s.color} stroke="currentColor" strokeWidth="2.1" />
+            {s.label && (
+              <text x={lx} y={s.sub ? ly + 10 : ly + 4} textAnchor="middle" className="fill-current text-[12px] font-bold">
+                {s.label}
+              </text>
+            )}
+            {s.sub && (
+              <text x={lx} y={ly - 10} textAnchor="middle" className="fill-current text-[13px] font-bold">
+                {s.sub}
+              </text>
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  );
+};
+
+export const Q47ProfitPie: React.FC = () => {
+  // Total = 120+100+60+50+40+30 = 400
+  const items = [
+    { day: 'السبت', val: 120, lbl: '١٢٠', color: 'rgba(6,182,212,0.15)' },
+    { day: 'الأحد', val: 100, lbl: '١٠٠', color: 'rgba(16,185,129,0.15)' },
+    { day: 'الاثنين', val: 60, lbl: '٦٠', color: 'rgba(139,92,246,0.15)' },
+    { day: 'الثلاثاء', val: 50, lbl: '٥٠', color: 'rgba(245,158,11,0.15)' },
+    { day: 'الأربعاء', val: 40, lbl: '٤٠', color: 'rgba(244,63,94,0.15)' },
+    { day: 'الخميس', val: 30, lbl: '٣٠', color: 'rgba(148,163,184,0.15)' },
+  ];
+  let acc = 30;
+  return (
+    <svg viewBox="0 0 240 225" className="w-full max-w-[240px] h-auto text-slate-800 dark:text-slate-100">
+      {items.map((it) => {
+        const deg = (it.val / 400) * 360;
+        const start = acc;
+        const end = acc + deg;
+        acc = end;
+        const mid = (start + end) / 2;
+        const [lx, ly] = polarToCartesian(120, 112, 58, mid);
+        return (
+          <g key={it.day}>
+            <path d={sectorPath(120, 112, 92, start, end)} fill={it.color} stroke="currentColor" strokeWidth="2.1" />
+            <text x={lx} y={ly - 4} textAnchor="middle" className="fill-current text-[11px] font-bold">
+              {it.day}
+            </text>
+            <text x={lx} y={ly + 11} textAnchor="middle" className="fill-current text-[11px] font-bold">
+              {it.lbl}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+};

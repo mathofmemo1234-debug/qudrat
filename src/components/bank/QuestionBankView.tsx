@@ -1,0 +1,311 @@
+import React, { useMemo, useState } from 'react';
+import {
+  Bookmark,
+  CopyCheck,
+  Eye,
+  Filter,
+  GitCompare,
+  Image as ImageIcon,
+  RotateCcw,
+  Search,
+} from 'lucide-react';
+import {
+  CATEGORY_META,
+  ChoiceKey,
+  DifficultyLevel,
+  NormalizedPackManifest,
+  NormalizedQuestion,
+  QuestionCategory,
+} from '../../types/qudrat';
+import { normalizeArabic, toArabicDigits } from '../../utils/arabicNumbers';
+import { QuestionCard } from './QuestionCard';
+
+interface QuestionBankViewProps {
+  packs: NormalizedPackManifest[];
+  questions: NormalizedQuestion[];
+  initialCategory?: QuestionCategory | 'all';
+  bookmarks: string[];
+  isAdmin?: boolean;
+  onToggleBookmark: (id: string) => void;
+  onRecordAnswer: (id: string, isCorrect: boolean) => void;
+}
+
+export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
+  packs,
+  questions,
+  initialCategory = 'all',
+  bookmarks,
+  isAdmin = false,
+  onToggleBookmark,
+  onRecordAnswer,
+}) => {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedPack, setSelectedPack] = useState<string>('all');
+  const [selectedCategory, setSelectedCategory] = useState<QuestionCategory | 'all'>(initialCategory);
+  const [selectedDifficulty, setSelectedDifficulty] = useState<DifficultyLevel | 'all'>('all');
+  const [visualOnly, setVisualOnly] = useState(false);
+  const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
+  const [recurringOnly, setRecurringOnly] = useState(false);
+  const [similarOnly, setSimilarOnly] = useState(false);
+  const [focusedQuestionId, setFocusedQuestionId] = useState<string | null>(null);
+  const [showAllSolutions, setShowAllSolutions] = useState(false);
+  const [answers, setAnswers] = useState<Record<string, ChoiceKey>>({});
+
+  const packQuestionIds = useMemo(() => {
+    if (selectedPack === 'all') return null;
+    const found = packs.find((p) => p.id === selectedPack);
+    if (!found) return null;
+    return new Set(found.questionRefs.map((r) => r.questionId));
+  }, [packs, selectedPack]);
+
+  const filtered = useMemo(() => {
+    const normQuery = normalizeArabic(searchQuery);
+    return questions.filter((q) => {
+      if (focusedQuestionId) {
+        const target = questions.find((item) => item.id === focusedQuestionId);
+        const linkedIds = new Set(target?.similarLinks.map((l) => l.questionId) ?? []);
+        if (q.id !== focusedQuestionId && !linkedIds.has(q.id)) return false;
+      }
+      if (packQuestionIds && !packQuestionIds.has(q.id)) return false;
+      if (selectedCategory !== 'all' && q.category !== selectedCategory) return false;
+      if (selectedDifficulty !== 'all' && q.difficulty !== selectedDifficulty) return false;
+      if (visualOnly && !q.diagramId) return false;
+      if (bookmarkedOnly && !bookmarks.includes(q.id)) return false;
+      if (recurringOnly && q.appearances.length < 2) return false;
+      if (similarOnly && q.similarLinks.length === 0) return false;
+      if (normQuery) {
+        const appearancesText = q.appearances
+          .map((a) => `${a.packCode} ${a.originalNumber}`)
+          .join(' ');
+        const hay = normalizeArabic(
+          `${q.originalNumber} ${appearancesText} ${q.prompt} ${q.subSkill} ${q.keywords.join(' ')} ${q.comparisonValues?.first ?? ''} ${q.comparisonValues?.second ?? ''}`
+        );
+        if (!hay.includes(normQuery)) return false;
+      }
+      return true;
+    });
+  }, [
+    questions,
+    focusedQuestionId,
+    packQuestionIds,
+    searchQuery,
+    selectedCategory,
+    selectedDifficulty,
+    visualOnly,
+    bookmarkedOnly,
+    recurringOnly,
+    similarOnly,
+    bookmarks,
+  ]);
+
+  const resetFilters = () => {
+    setSearchQuery('');
+    setSelectedPack('all');
+    setSelectedCategory('all');
+    setSelectedDifficulty('all');
+    setVisualOnly(false);
+    setBookmarkedOnly(false);
+    setRecurringOnly(false);
+    setSimilarOnly(false);
+    setFocusedQuestionId(null);
+  };
+
+  return (
+    <div className="space-y-5">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">
+            بنك الأسئلة الموحّد والمصنف
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            عرض {toArabicDigits(filtered.length)} سؤالاً فريداً من أصل {toArabicDigits(questions.length)} مع تتبع النموذج الأصلي والمسائل المتشابهة
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setShowAllSolutions((s) => !s)}
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-2xl border text-xs font-bold transition-all ${
+            showAllSolutions
+              ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+          }`}
+        >
+          <Eye className="w-4 h-4" />
+          {showAllSolutions ? 'إظهار الحلول: مفعّل افتراضياً' : 'فتح الحلول النموذجية للكل'}
+        </button>
+      </div>
+
+      {focusedQuestionId && (
+        <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-amber-800 dark:text-amber-200">
+          <span>عرض السؤال المختار مع المسائل المتشابهة المرتبطة به للمقارنة المباشرة</span>
+          <button
+            type="button"
+            onClick={() => setFocusedQuestionId(null)}
+            className="underline hover:text-amber-500"
+          >
+            إلغاء التركيز وعرض الكل
+          </button>
+        </div>
+      )}
+
+      {/* Filters Toolbar */}
+      <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-4 space-y-3 shadow-sm">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <div className="md:col-span-2 relative">
+            <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="ابحث بنص السؤال، رقم النموذج، أو المهارة (مثلاً: خماسي، جذر، متوسط)..."
+              className="w-full pr-10 pl-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            />
+          </div>
+
+          <select
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value as QuestionCategory | 'all')}
+            className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-cyan-500"
+          >
+            <option value="all">كل التصنيفات ({toArabicDigits(questions.length)})</option>
+            {(Object.keys(CATEGORY_META) as QuestionCategory[]).map((cat) => (
+              <option key={cat} value={cat}>
+                {CATEGORY_META[cat].label}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={selectedDifficulty}
+            onChange={(e) => setSelectedDifficulty(e.target.value as DifficultyLevel | 'all')}
+            className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-cyan-500"
+          >
+            <option value="all">جميع المستويات</option>
+            <option value="easy">أساسي</option>
+            <option value="medium">متوسط</option>
+            <option value="hard">متقدم</option>
+          </select>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-500">
+              <Filter className="w-3.5 h-3.5" />
+              مرشحات سريعة:
+            </span>
+            <select
+              value={selectedPack}
+              onChange={(e) => setSelectedPack(e.target.value)}
+              className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs font-semibold"
+            >
+              <option value="all">كل النماذج ({toArabicDigits(packs.length)})</option>
+              {packs.map((p) => (
+                <option key={p.id} value={p.id}>
+                  نموذج {toArabicDigits(p.code)} ({toArabicDigits(p.stats.totalSlots)} سؤال)
+                </option>
+              ))}
+            </select>
+
+            <button
+              type="button"
+              onClick={() => setVisualOnly((v) => !v)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors ${
+                visualOnly
+                  ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-700 dark:text-cyan-300'
+                  : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              <ImageIcon className="w-3.5 h-3.5" />
+              ذات الرسومات فقط
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSimilarOnly((v) => !v)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors ${
+                similarOnly
+                  ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300'
+                  : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              <GitCompare className="w-3.5 h-3.5" />
+              لها مسائل مشابهة
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setRecurringOnly((v) => !v)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors ${
+                recurringOnly
+                  ? 'bg-indigo-500/15 border-indigo-500/40 text-indigo-700 dark:text-indigo-300'
+                  : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              <CopyCheck className="w-3.5 h-3.5" />
+              المتكررة عبر النماذج
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setBookmarkedOnly((v) => !v)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors ${
+                bookmarkedOnly
+                  ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300'
+                  : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              <Bookmark className="w-3.5 h-3.5" />
+              المحفوظة ({toArabicDigits(bookmarks.length)})
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-cyan-500 transition-colors"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            إعادة تعيين
+          </button>
+        </div>
+      </div>
+
+      {/* Question List */}
+      {filtered.length === 0 ? (
+        <div className="rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center space-y-2">
+          <p className="text-base font-bold text-slate-700 dark:text-slate-200">
+            لا توجد أسئلة مطابقة لمعايير البحث الحالية
+          </p>
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="text-xs font-bold text-cyan-500 hover:underline"
+          >
+            عرض جميع الأسئلة
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {filtered.map((q) => (
+            <QuestionCard
+              key={`${q.id}-${showAllSolutions ? 'open' : 'closed'}`}
+              question={q}
+              selectedChoice={answers[q.id]}
+              onSelectChoice={(choice) => {
+                setAnswers((prev) => ({ ...prev, [q.id]: choice }));
+                onRecordAnswer(q.id, choice === q.correctAnswer);
+              }}
+              bookmarked={bookmarks.includes(q.id)}
+              onToggleBookmark={() => onToggleBookmark(q.id)}
+              showSolutionDefault={showAllSolutions}
+              isAdmin={isAdmin}
+              onSelectSimilarQuestion={(targetId) => setFocusedQuestionId(targetId)}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};

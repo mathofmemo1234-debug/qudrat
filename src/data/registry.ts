@@ -1,0 +1,29 @@
+import { Question, TestPack } from '../types/qudrat';
+import { PACK_100 } from './packs/pack-100';
+
+export const REGISTERED_PACKS: TestPack[] = [PACK_100];
+
+const CUSTOM_PACKS_KEY = 'qudrat_custom_packs_v1';
+
+export function loadCustomPacks(): TestPack[] {
+  try {
+    const raw = localStorage.getItem(CUSTOM_PACKS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveCustomPacks(packs: TestPack[]): void {
+  try {
+    localStorage.setItem(CUSTOM_PACKS_KEY, JSON.stringify(packs));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function flattenPacksQuestions(packs: TestPack[]): Question[] {
+  return packs.flatMap((p) => p.questions);
+}

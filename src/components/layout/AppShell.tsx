@@ -1,0 +1,253 @@
+import React from 'react';
+import {
+  Atom,
+  BookOpen,
+  Compass,
+  Database,
+  LayoutDashboard,
+  LogOut,
+  Moon,
+  ShieldCheck,
+  Sparkles,
+  Sun,
+  Timer,
+  Type,
+} from 'lucide-react';
+import { MATH_FONTS, MathFontId } from '../../types/qudrat';
+import { toArabicDigits } from '../../utils/arabicNumbers';
+
+export type NavTab = 'dashboard' | 'bank' | 'exam' | 'studio' | 'dedup' | 'admin';
+
+interface AppShellProps {
+  activeTab: NavTab;
+  onSelectTab: (tab: NavTab) => void;
+  theme: 'dark' | 'light';
+  onToggleTheme: () => void;
+  mathFont: MathFontId;
+  onChangeMathFont: (font: MathFontId) => void;
+  totalQuestions: number;
+  totalPacks: number;
+  firebaseConnected?: boolean;
+  isAdmin?: boolean;
+  onExitAdmin?: () => void;
+  children: React.ReactNode;
+}
+
+const PUBLIC_NAV_ITEMS: Array<{
+  id: NavTab;
+  label: string;
+  sub: string;
+  icon: React.FC<{ className?: string }>;
+}> = [
+  { id: 'dashboard', label: 'لوحة القيادة', sub: 'نظرة عامة ذكية', icon: LayoutDashboard },
+  { id: 'bank', label: 'بنك الأسئلة الموحّد', sub: 'المصدر والتشابه والحلول', icon: BookOpen },
+  { id: 'exam', label: 'محاكي اختبار قياس', sub: 'مؤقت وتحليل أداء', icon: Timer },
+  { id: 'studio', label: 'الرسومات والرياضيات', sub: 'مختبر RTL و SVG', icon: Compass },
+];
+
+const ADMIN_NAV_ITEMS: Array<{
+  id: NavTab;
+  label: string;
+  sub: string;
+  icon: React.FC<{ className?: string }>;
+}> = [
+  { id: 'dedup', label: 'منع الازدواجية والتوسع', sub: 'فحص ودمج النماذج', icon: ShieldCheck },
+  { id: 'admin', label: 'لوحة المدير والسحابة', sub: 'إدارة القاعدة والنشر', icon: Database },
+];
+
+export const AppShell: React.FC<AppShellProps> = ({
+  activeTab,
+  onSelectTab,
+  theme,
+  onToggleTheme,
+  mathFont,
+  onChangeMathFont,
+  totalQuestions,
+  totalPacks,
+  firebaseConnected = false,
+  isAdmin = false,
+  onExitAdmin,
+  children,
+}) => {
+  const navItems = isAdmin ? [...PUBLIC_NAV_ITEMS, ...ADMIN_NAV_ITEMS] : PUBLIC_NAV_ITEMS;
+
+  return (
+    <div
+      className={`min-h-screen flex flex-col lg:flex-row bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200 ${MATH_FONTS[mathFont].className}`}
+      dir="rtl"
+    >
+      {/* Futuristic Subtle Ambient Background */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div className="absolute -top-36 -right-36 w-96 h-96 rounded-full bg-cyan-500/10 blur-3xl" />
+        <div className="absolute top-1/2 -left-36 w-96 h-96 rounded-full bg-violet-500/10 blur-3xl" />
+      </div>
+
+      {/* Desktop Sidebar */}
+      <aside className="relative z-10 w-full lg:w-72 lg:min-h-screen shrink-0 border-b lg:border-b-0 lg:border-l border-slate-200 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/75 backdrop-blur-xl p-4 lg:p-5 flex flex-col justify-between">
+        <div>
+          {/* Brand */}
+          <div className="flex items-center justify-between lg:justify-start gap-3 mb-5">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-cyan-500/25">
+                <Atom className="w-6 h-6" />
+              </div>
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <h1 className="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white">
+                    مِحور القدرات
+                  </h1>
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30">
+                    v٢.٠
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  منصة القدرات المستقبلية
+                </p>
+              </div>
+            </div>
+
+            {/* Mobile Theme Toggle */}
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              className="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800"
+              aria-label="تبديل المظهر"
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-700" />}
+            </button>
+          </div>
+
+          {/* Active Bank Badge (Clean for Students, Admin Badge only for Admin) */}
+          <div className="mb-5 p-3 rounded-2xl border border-cyan-500/25 bg-gradient-to-l from-cyan-500/10 via-indigo-500/5 to-transparent">
+            <div className="flex items-center justify-between text-xs font-semibold mb-1">
+              <span className="flex items-center gap-1 text-cyan-700 dark:text-cyan-300">
+                <Sparkles className="w-3.5 h-3.5" />
+                النماذج المتاحة
+              </span>
+              <span className="text-slate-600 dark:text-slate-300">
+                {toArabicDigits(totalPacks)} نموذج • توسع مفتوح
+              </span>
+            </div>
+            <div className="text-sm font-bold text-slate-900 dark:text-white">
+              {toArabicDigits(totalQuestions)} سؤالاً فريداً
+            </div>
+
+            {isAdmin && (
+              <div className="mt-2 pt-2 border-t border-cyan-500/20 flex items-center justify-between gap-2 text-[11px] font-bold">
+                <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-300">
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      firebaseConnected ? 'bg-emerald-400' : 'bg-amber-400'
+                    }`}
+                  />
+                  وضع المدير نشط
+                </span>
+                {onExitAdmin && (
+                  <button
+                    type="button"
+                    onClick={onExitAdmin}
+                    className="inline-flex items-center gap-1 text-rose-500 hover:underline"
+                  >
+                    <LogOut className="w-3 h-3" />
+                    خروج
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Navigation */}
+          <nav className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-2">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onSelectTab(item.id)}
+                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-right transition-all border ${
+                    active
+                      ? 'bg-gradient-to-l from-cyan-500/20 to-indigo-500/10 border-cyan-500/40 text-cyan-700 dark:text-cyan-200 shadow-sm'
+                      : 'border-transparent hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  <div
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                      active
+                        ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/30'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold truncate">{item.label}</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate hidden lg:block">
+                      {item.sub}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Footer Controls */}
+        <div className="hidden lg:flex flex-col gap-3 pt-5 mt-5 border-t border-slate-200 dark:border-slate-800">
+          <div>
+            <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
+              <Type className="w-3.5 h-3.5 text-cyan-500" />
+              خط الرياضيات العربية الموجهة
+            </label>
+            <select
+              value={mathFont}
+              onChange={(e) => onChangeMathFont(e.target.value as MathFontId)}
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            >
+              {Object.values(MATH_FONTS).map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/70 dark:bg-slate-800/80 hover:border-cyan-500/40 transition-colors text-xs font-bold"
+          >
+            <span>{theme === 'dark' ? 'الوضع الليلي المستقبلي' : 'الوضع النهاري الواضح'}</span>
+            {theme === 'dark' ? (
+              <Moon className="w-4 h-4 text-cyan-400" />
+            ) : (
+              <Sun className="w-4 h-4 text-amber-500" />
+            )}
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="relative z-10 flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+        {/* Compact Math Font Selector on Mobile */}
+        <div className="lg:hidden mb-4 flex items-center gap-2">
+          <Type className="w-4 h-4 text-cyan-500 shrink-0" />
+          <select
+            value={mathFont}
+            onChange={(e) => onChangeMathFont(e.target.value as MathFontId)}
+            className="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold"
+          >
+            {Object.values(MATH_FONTS).map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {children}
+      </main>
+    </div>
+  );
+};

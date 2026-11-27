@@ -1,0 +1,226 @@
+export type QuestionCategory =
+  | 'geometry'
+  | 'algebra'
+  | 'arithmetic'
+  | 'comparisons'
+  | 'statistics';
+
+export type DifficultyLevel = 'easy' | 'medium' | 'hard';
+
+export type ChoiceKey = 'أ' | 'ب' | 'ج' | 'د';
+
+export const CHOICE_KEYS: ChoiceKey[] = ['أ', 'ب', 'ج', 'د'];
+
+export type MathFontId = 'amiri' | 'scheherazade' | 'naskh' | 'tajawal';
+
+export type DiagramId =
+  | 'q02_savings_bar'
+  | 'q07_majors_pie'
+  | 'q10_plant_line'
+  | 'q13_vitamin_table'
+  | 'q17_regions_bar'
+  | 'q19_students_scatter'
+  | 'q21_expenses_pie'
+  | 'q24_messages_line'
+  | 'q25_pentagon_angles'
+  | 'q28_quad_angles'
+  | 'q30_three_pentagons'
+  | 'q37_weather_pie'
+  | 'q39_square_diagonal'
+  | 'q41_shaded_circle'
+  | 'q42_inscribed_circle'
+  | 'q46_sports_pie'
+  | 'q47_profit_pie'
+  | 'q48_circle_chord'
+  | (string & {});
+
+export interface Question {
+  id: string;
+  packId: string;
+  originalNumber: number;
+  section: 'quantitative' | 'verbal';
+  category: QuestionCategory;
+  subSkill: string;
+  difficulty: DifficultyLevel;
+  sourceTag?: 'صيغة مشابهة' | '١٠٠٪' | 'تدريب';
+  stimulusGroupId?: string;
+  prompt: string;
+  comparisonValues?: {
+    first: string;
+    second: string;
+  };
+  diagramId?: DiagramId;
+  choices: Record<ChoiceKey, string>;
+  correctAnswer: ChoiceKey;
+  solutionSteps: string[];
+  solutionSummary: string;
+  keywords: string[];
+}
+
+export interface TestPack {
+  id: string;
+  code: string;
+  title: string;
+  description: string;
+  sourceLabel: string;
+  createdAt: string;
+  questions: Question[];
+  status?: 'published' | 'draft';
+  storageSource?: 'builtin' | 'local' | 'firestore';
+}
+
+export interface QuestionAppearance {
+  packId: string;
+  packCode: string;
+  originalNumber: number;
+}
+
+export type SimilarityRelationType = 'same_diagram' | 'changed_numbers' | 'similar_concept';
+
+export interface SimilarQuestionLink {
+  questionId: string;
+  targetOriginCode: string;
+  targetOriginNumber: number;
+  similarity: number;
+  relation: SimilarityRelationType;
+  reasonAr: string;
+}
+
+export interface NormalizedQuestion extends Question {
+  fingerprint: string;
+  origin: QuestionAppearance;
+  appearances: QuestionAppearance[];
+  similarLinks: SimilarQuestionLink[];
+}
+
+export interface PackSlotRef {
+  slotNumber: number;
+  questionId: string;
+  isDuplicateOfOrigin: boolean;
+  originCode: string;
+  originNumber: number;
+}
+
+export interface NormalizedPackManifest {
+  id: string;
+  code: string;
+  title: string;
+  description: string;
+  sourceLabel: string;
+  createdAt: string;
+  status: 'published' | 'draft';
+  storageSource: 'builtin' | 'local' | 'firestore';
+  questionRefs: PackSlotRef[];
+  stats: {
+    totalSlots: number;
+    uniqueToThisPack: number;
+    reusedFromEarlierPacks: number;
+  };
+}
+
+export interface UnifiedBankState {
+  packs: NormalizedPackManifest[];
+  questions: NormalizedQuestion[];
+  questionsById: Record<string, NormalizedQuestion>;
+  fingerprintIndex: Record<string, string>;
+  stats: {
+    totalPacks: number;
+    scalabilityMode: 'unlimited';
+    totalPackSlots: number;
+    uniqueQuestions: number;
+    totalReusedOccurrences: number;
+    duplicateSavingsPct: number;
+    similarPairsCount: number;
+  };
+}
+
+export interface CategoryMeta {
+  id: QuestionCategory;
+  label: string;
+  description: string;
+  badgeClass: string;
+  accentColor: string;
+}
+
+export const CATEGORY_META: Record<QuestionCategory, CategoryMeta> = {
+  geometry: {
+    id: 'geometry',
+    label: 'الهندسة والقياس',
+    description: 'المضلعات، الدوائر، المساحات، الزوايا، ونظرية فيثاغورس',
+    badgeClass: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border-cyan-500/30',
+    accentColor: '#06b6d4',
+  },
+  algebra: {
+    id: 'algebra',
+    label: 'الجبر والمعادلات',
+    description: 'المعادلات الخطية والتربيعية، التعويض، والعبارات الجبرية',
+    badgeClass: 'bg-violet-500/15 text-violet-600 dark:text-violet-300 border-violet-500/30',
+    accentColor: '#8b5cf6',
+  },
+  arithmetic: {
+    id: 'arithmetic',
+    label: 'الحساب والأعداد',
+    description: 'الكسور، النسب، السرعة والزمن، العوامل الأولية، ومبدأ العد',
+    badgeClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30',
+    accentColor: '#10b981',
+  },
+  comparisons: {
+    id: 'comparisons',
+    label: 'المقارنات الكمية',
+    description: 'مقارنة القيمة الأولى بالقيمة الثانية عبر الجبر والهندسة والأعداد',
+    badgeClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30',
+    accentColor: '#f59e0b',
+  },
+  statistics: {
+    id: 'statistics',
+    label: 'الإحصاء والرسوم البيانية',
+    description: 'الأعمدة، القطاعات الدائرية، الخطوط البيانية، النقاط، والجداول',
+    badgeClass: 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-500/30',
+    accentColor: '#f43f5e',
+  },
+};
+
+export const DIFFICULTY_META: Record<DifficultyLevel, { label: string; badgeClass: string }> = {
+  easy: {
+    label: 'أساسي',
+    badgeClass: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-500/25',
+  },
+  medium: {
+    label: 'متوسط',
+    badgeClass: 'bg-sky-500/10 text-sky-600 dark:text-sky-300 border-sky-500/25',
+  },
+  hard: {
+    label: 'متقدم',
+    badgeClass: 'bg-rose-500/10 text-rose-600 dark:text-rose-300 border-rose-500/25',
+  },
+};
+
+export const MATH_FONTS: Record<
+  MathFontId,
+  { id: MathFontId; name: string; sample: string; className: string }
+> = {
+  amiri: {
+    id: 'amiri',
+    name: 'الأميري الرياضي (Amiri + STIX)',
+    sample: 'خط نسخي كلاسيكي فائق الوضوح للمعادلات والجذور',
+    className: 'math-font-amiri',
+  },
+  scheherazade: {
+    id: 'scheherazade',
+    name: 'شهرزاد الرياضي (Scheherazade New)',
+    sample: 'حروف عربية واسعة التباين للكسور والأسس',
+    className: 'math-font-scheherazade',
+  },
+  naskh: {
+    id: 'naskh',
+    name: 'النسخ العربي (Noto Naskh Arabic)',
+    sample: 'خط قياسي متوازن لمناهج الرياضيات العربية',
+    className: 'math-font-naskh',
+  },
+  tajawal: {
+    id: 'tajawal',
+    name: 'تجوّل الهندسي (Tajawal)',
+    sample: 'خط حديث نظيف متناسق مع الرسوم البيانية',
+    className: 'math-font-tajawal',
+  },
+};

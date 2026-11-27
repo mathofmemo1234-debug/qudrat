@@ -1,0 +1,192 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures
+// for the Mihwar Qudrat Platform (Firebase Spark / Standard Edition):
+//
+// Collection: meta
+// Document ID: catalog (specifically meta/catalog)
+// Fields:
+//   - packs: list (required, max 500 items) - Published pack summary entries
+//   - updatedAt: timestamp | string (optional, string max 64 chars) - Last update time
+//   - updatedBy: string (optional, max 128 chars) - Admin UID who updated the catalog
+//
+// Collection: packBundles
+// Document ID: {packId}
+// Fields:
+//   - id: string (required, 1..128 chars, must equal packId) - Pack identifier
+//   - code: string (required, 1..32 chars) - Short pack code
+//   - title: string (required, 1..200 chars) - Display title
+//   - description: string (optional, max 2000 chars) - Pack description
+//   - sourceLabel: string (optional, max 200 chars) - Source attribution label
+//   - createdAt: timestamp | string (optional, string max 64 chars) - Creation time
+//   - status: string (required, 'published' | 'draft') - Visibility status
+//   - questions: list (required, max 200 items) - Bundled question objects
+//   - updatedAt: timestamp | string (required, string max 64 chars) - Last update time
+//   - updatedBy: string (optional, max 128 chars) - Admin UID who last updated the bundle
+//
+// Collection: admins
+// Document ID: {uid}
+// Fields:
+//   - Managed exclusively via Firebase Console (Spark Free Plan).
+//   - Existence of admins/{uid} grants admin privileges to uid.
+//
+// Collection: users
+// Document ID: {uid}
+// Fields:
+//   - bookmarks: list (required, max 2000 items) - Saved question IDs
+//   - solvedMap: map (required, max 7000 entries) - Map of questionId -> boolean
+//   - updatedAt: timestamp | string (optional, string max 64 chars) - Last sync time
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request comes from a signed-in user
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Check if the signed-in user is listed in the admins collection
+    function isAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Check if the signed-in user owns the document identified by uid
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // Validate document contains only allowed fields
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    // Validate a required non-empty string within bounds
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validate an optional string field if present
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || isValidString(data[field], minLen, maxLen);
+    }
+
+    // Validate a timestamp or bounded ISO date string
+    function isValidTimeValue(val) {
+      return val is timestamp || (val is string && val.size() <= 64);
+    }
+
+    // Validate an optional timestamp or bounded ISO date string if present
+    function isValidOptionalTimeValue(data, field) {
+      return !(field in data) || isValidTimeValue(data[field]);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidMetaCatalog(data) {
+      return hasOnlyAllowedFields(data, ['packs', 'updatedAt', 'updatedBy']) &&
+        hasRequiredFields(data, ['packs']) &&
+        data.packs is list &&
+        data.packs.size() <= 500 &&
+        isValidOptionalTimeValue(data, 'updatedAt') &&
+        isValidOptionalString(data, 'updatedBy', 1, 128);
+    }
+
+    function isValidPackBundle(data, packId) {
+      return hasRequiredFields(data, ['id', 'code', 'title', 'status', 'questions', 'updatedAt']) &&
+        hasOnlyAllowedFields(data, [
+          'id',
+          'code',
+          'title',
+          'description',
+          'sourceLabel',
+          'createdAt',
+          'status',
+          'questions',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        isValidString(data.id, 1, 128) &&
+        data.id == packId &&
+        isValidString(data.code, 1, 32) &&
+        isValidString(data.title, 1, 200) &&
+        isValidOptionalString(data, 'description', 0, 2000) &&
+        isValidOptionalString(data, 'sourceLabel', 0, 200) &&
+        isValidOptionalTimeValue(data, 'createdAt') &&
+        data.status is string &&
+        data.status in ['published', 'draft'] &&
+        data.questions is list &&
+        data.questions.size() <= 200 &&
+        isValidTimeValue(data.updatedAt) &&
+        isValidOptionalString(data, 'updatedBy', 1, 128);
+    }
+
+    function isValidUserDoc(data) {
+      return hasOnlyAllowedFields(data, ['bookmarks', 'solvedMap', 'updatedAt']) &&
+        hasRequiredFields(data, ['bookmarks', 'solvedMap']) &&
+        data.bookmarks is list &&
+        data.bookmarks.size() <= 2000 &&
+        data.solvedMap is map &&
+        data.solvedMap.size() <= 7000 &&
+        isValidOptionalTimeValue(data, 'updatedAt');
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Public pack catalog metadata (specifically meta/catalog)
+    match /meta/{docId} {
+      allow get, list: if true;
+      allow create, update: if isAdmin() &&
+        docId == 'catalog' &&
+        isValidMetaCatalog(request.resource.data);
+      allow delete: if isAdmin() && docId == 'catalog';
+    }
+
+    // Bundled question packs (minimizes Spark read quota)
+    match /packBundles/{packId} {
+      allow get, list: if resource.data.status == 'published' || isAdmin();
+      allow create, update: if isAdmin() && isValidPackBundle(request.resource.data, packId);
+      allow delete: if isAdmin();
+    }
+
+    // Admin registry (managed strictly via Firebase Console)
+    match /admins/{uid} {
+      allow get: if isOwner(uid);
+      allow list, create, update, delete: if false;
+    }
+
+    // Per-user progress & bookmarks (strictly owner-private, no PII)
+    match /users/{uid} {
+      allow get: if isOwner(uid);
+      allow list: if false;
+      allow create, update: if isOwner(uid) && isValidUserDoc(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+
+    // ===============================================================
+    // Default Deny-All Fallback
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
