@@ -39,14 +39,16 @@
 .amath-root {
   display: inline-flex;
   flex-direction: row;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  max-width: 100%;
   align-items: center;
   gap: 0.14em;
   direction: rtl;
   unicode-bidi: isolate;
   font-family: var(--active-math-font);
-  font-size: 1.08em;
-  line-height: 1.65;
+  font-size: 1.06em;
+  line-height: 1.55;
   vertical-align: middle;
 }
 
@@ -54,18 +56,21 @@
   unicode-bidi: isolate;
   direction: ltr;
   display: inline-block;
+  flex-shrink: 0;
   font-feature-settings: "tnum" 1;
   letter-spacing: 0.01em;
 }
 
 .amath-var {
   display: inline-block;
+  flex-shrink: 0;
   font-weight: 600;
   padding-inline: 0.04em;
 }
 
 .amath-op {
   display: inline-block;
+  flex-shrink: 0;
   padding-inline: 0.14em;
   font-weight: 500;
 }
@@ -73,6 +78,7 @@
 .amath-frac {
   display: inline-flex;
   flex-direction: column;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   vertical-align: middle;
@@ -108,6 +114,7 @@
 .amath-sqrt {
   display: inline-flex;
   flex-direction: row;
+  flex-shrink: 0;
   align-items: stretch;
   direction: rtl;
   vertical-align: middle;
@@ -152,6 +159,7 @@
 .amath-pow {
   display: inline-flex;
   flex-direction: row;
+  flex-shrink: 0;
   align-items: flex-start;
   direction: rtl;
   vertical-align: middle;
@@ -176,6 +184,7 @@
 /* Overbar for geometric segments e.g. أ ج */
 .amath-bar {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   border-top: 1.7px solid currentColor;
   padding-top: 0.06em;
@@ -187,6 +196,7 @@
 .amath-paren-wrap {
   display: inline-flex;
   flex-direction: row;
+  flex-shrink: 0;
   align-items: stretch;
   direction: rtl;
   vertical-align: middle;

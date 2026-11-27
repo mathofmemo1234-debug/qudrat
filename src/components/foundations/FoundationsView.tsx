@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { User } from 'firebase/auth';
 import {
   ArrowLeft,
   BookOpenCheck,
@@ -10,6 +11,7 @@ import {
   ExternalLink,
   GraduationCap,
   Layers,
+  Lock,
   Play,
   Search,
   Sparkles,
@@ -27,6 +29,7 @@ import {
   QuestionFocusSelection,
 } from '../../types/foundations';
 import { CATEGORY_META, NormalizedQuestion } from '../../types/qudrat';
+import { isQuestionUnlocked } from '../../utils/accessControl';
 import { normalizeArabic, toArabicDigits } from '../../utils/arabicNumbers';
 import { RichArabicText } from '../math/RichArabicText';
 
@@ -34,6 +37,8 @@ interface FoundationsViewProps {
   questions: NormalizedQuestion[];
   initialLessonId?: string | null;
   completedLessonIds: string[];
+  hasFullAccess?: boolean;
+  currentUser?: User | null;
   onToggleCompleteLesson: (lessonId: string) => void;
   onOpenQuestionFocus: (selection: QuestionFocusSelection) => void;
   onStartFocusedQuiz: (questions: NormalizedQuestion[], title: string) => void;
@@ -63,6 +68,7 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
   questions,
   initialLessonId = null,
   completedLessonIds,
+  hasFullAccess = false,
   onToggleCompleteLesson,
   onOpenQuestionFocus,
   onStartFocusedQuiz,
@@ -588,6 +594,12 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
                             <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
                               <Layers className="w-3 h-3" />
                               {toArabicDigits(q.appearances.length)} نماذج
+                            </span>
+                          )}
+                          {!isQuestionUnlocked(q, hasFullAccess) && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+                              <Lock className="w-2.5 h-2.5" />
+                              للمشتركين
                             </span>
                           )}
                         </div>

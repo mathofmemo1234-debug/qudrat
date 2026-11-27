@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import { toArabicDigits } from '../../utils/arabicNumbers';
 import { MathNode, parseMathExpression } from './mathParser';
 
@@ -156,16 +156,48 @@ function renderNodes(nodes: MathNode[], keyPrefix = 'm'): React.ReactNode[] {
 }
 
 export const ArabicMath: React.FC<ArabicMathProps> = ({ expr, className = '' }) => {
+  const spanRef = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    if (typeof window === 'undefined') return;
+    const el = spanRef.current;
+    if (!el) return;
+
+    const recalc = () => {
+      el.style.fontSize = '';
+      const parent = el.parentElement;
+      if (!parent) return;
+      const available = parent.clientWidth;
+      const natural = el.scrollWidth;
+      if (available > 0 && natural > available) {
+        const ratio = Math.max(0.62, (available - 4) / natural);
+        el.style.fontSize = `${(1.06 * ratio).toFixed(3)}em`;
+      }
+    };
+
+    recalc();
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && el.parentElement) {
+      ro = new ResizeObserver(recalc);
+      ro.observe(el.parentElement);
+    }
+
+    return () => {
+      ro?.disconnect();
+    };
+  }, [expr]);
+
   try {
     const ast = parseMathExpression(expr);
     return (
-      <span className={`amath-root ${className}`} dir="rtl">
+      <span ref={spanRef} className={`amath-root ${className}`} dir="rtl">
         {renderNodes(ast)}
       </span>
     );
   } catch {
     return (
-      <span className={`amath-root text-rose-400 ${className}`} dir="rtl">
+      <span ref={spanRef} className={`amath-root text-rose-400 ${className}`} dir="rtl">
         {toArabicDigits(expr)}
       </span>
     );

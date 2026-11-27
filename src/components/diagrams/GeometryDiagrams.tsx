@@ -474,3 +474,178 @@ export const Q99_48Cuboid: React.FC = () => (
     </text>
   </svg>
 );
+
+export const Q98_16ParallelBowtie: React.FC = () => (
+  <svg viewBox="0 0 280 190" className="w-full max-w-[270px] h-auto text-slate-800 dark:text-slate-100">
+    {/* Parallel vertical lines with arrows */}
+    <line x1="65" y1="24" x2="65" y2="164" stroke="currentColor" strokeWidth="2.5" />
+    <line x1="215" y1="24" x2="215" y2="164" stroke="currentColor" strokeWidth="2.5" />
+    <polyline points="59,34 65,23 71,34" fill="none" stroke="currentColor" strokeWidth="2.1" />
+    <polyline points="209,34 215,23 221,34" fill="none" stroke="currentColor" strokeWidth="2.1" />
+    {/* Bowtie crossed diagonals */}
+    <line x1="65" y1="36" x2="215" y2="152" stroke="currentColor" strokeWidth="2.3" />
+    <line x1="65" y1="152" x2="215" y2="36" stroke="currentColor" strokeWidth="2.3" />
+    {/* Angle labels */}
+    <text x="82" y="72" textAnchor="middle" className="fill-current text-[14px] font-bold">
+      ٤٠°
+    </text>
+    <text x="112" y="99" textAnchor="middle" className="fill-current text-[14px] font-bold">
+      ٨٠°
+    </text>
+    <text x="196" y="130" textAnchor="middle" className="fill-amber-600 dark:fill-amber-300 text-[16px] font-bold">
+      س
+    </text>
+  </svg>
+);
+
+export const Q98_23RectangleHeight: React.FC = () => (
+  <svg viewBox="0 0 220 190" className="w-full max-w-[210px] h-auto text-slate-800 dark:text-slate-100">
+    <rect
+      x="55"
+      y="24"
+      width="95"
+      height="140"
+      fill="rgba(6,182,212,0.07)"
+      stroke="currentColor"
+      strokeWidth="2.5"
+    />
+    <text x="176" y="98" textAnchor="middle" className="fill-current text-[15px] font-bold">
+      ١٠ سم
+    </text>
+  </svg>
+);
+
+export const Q98_24RectShadedQuad: React.FC = () => (
+  <svg viewBox="0 0 250 220" className="w-full max-w-[240px] h-auto text-slate-800 dark:text-slate-100">
+    {/* Shaded crimson quad: from rect (75,35)-(183,185), diagonal (75,185)->(183,35), cut corner triangle (119,185)-(183,185)-(183,125) */}
+    <polygon
+      points="75,185 183,35 183,125 119,185"
+      fill="#e11d48"
+      fillOpacity="0.82"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+    {/* Outer rectangle (width ~108 for 6, height ~150 for 10 => scale 18px? no 18*6=108, 15*10=150) */}
+    <rect x="75" y="35" width="108" height="150" fill="none" stroke="currentColor" strokeWidth="2.5" />
+    {/* Diagonal */}
+    <line x1="75" y1="185" x2="183" y2="35" stroke="currentColor" strokeWidth="2.3" />
+    {/* Corner cut segment (119,185)-(183,125) */}
+    <line x1="119" y1="185" x2="183" y2="125" stroke="currentColor" strokeWidth="2.3" />
+    {/* Equal tick marks on corner legs */}
+    <line x1="151" y1="179" x2="151" y2="191" stroke="currentColor" strokeWidth="2" />
+    <line x1="177" y1="155" x2="189" y2="155" stroke="currentColor" strokeWidth="2" />
+    <g className="fill-current text-[14px] font-bold" textAnchor="middle">
+      <text x="129" y="24">٦ سم</text>
+      <text x="48" y="114">١٠ سم</text>
+      <text x="205" y="160">٤ سم</text>
+    </g>
+  </svg>
+);
+
+export const Q98_27CircleTangentAngle: React.FC = () => (
+  <svg viewBox="0 0 300 185" className="w-full max-w-[290px] h-auto text-slate-800 dark:text-slate-100">
+    {/* Semicircle center م=(115, 140), radius=76 => x from 39 to 191 */}
+    <path
+      d="M 39 140 A 76 76 0 0 1 191 140"
+      fill="rgba(6,182,212,0.06)"
+      stroke="currentColor"
+      strokeWidth="2.5"
+    />
+    {/* Baseline ج م ب */}
+    <line x1="35" y1="140" x2="268" y2="140" stroke="currentColor" strokeWidth="2.4" />
+    {/* Tangent point أ on arc at angle -50 deg from center => (115+76*cos(-50), 140+76*sin(-50)) = (163.8, 81.8); tangent meets baseline at x = 115 + 76/cos(50) = 233.2? Wait let's use exact: θ=20° at ب means central angle ∠أ م ب = 70°, so أ = (115 + 76*cos(-70), 140 + 76*sin(-70)) = (141.0, 68.6), tangent intersects y=140 at x = 115 + 76/cos(70) = 337; for visual clarity let's set أ=(146, 70.6) and ب=(262, 140) */}
+    <line x1="39" y1="140" x2="146" y2="70.6" stroke="currentColor" strokeWidth="2.3" />
+    <line x1="146" y1="70.6" x2="262" y2="140" stroke="currentColor" strokeWidth="2.3" />
+    <circle cx="115" cy="140" r="4" className="fill-current" />
+    <g className="fill-current text-[14px] font-bold" textAnchor="middle">
+      <text x="146" y="56">أ</text>
+      <text x="30" y="156">ج</text>
+      <text x="115" y="158">م</text>
+      <text x="268" y="156">ب</text>
+      <text x="72" y="133" className="fill-amber-600 dark:fill-amber-300 text-[15px] font-bold">س</text>
+      <text x="220" y="133">٢٠°</text>
+    </g>
+  </svg>
+);
+
+export const Q98_33TriangleExterior: React.FC = () => (
+  <svg viewBox="0 0 260 205" className="w-full max-w-[250px] h-auto text-slate-800 dark:text-slate-100">
+    {/* Main triangle */}
+    <polygon
+      points="130,24 220,176 40,176"
+      fill="rgba(139,92,246,0.05)"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinejoin="round"
+    />
+    {/* Interior secant creating angle ب at left and ك at lower right */}
+    <line x1="88" y1="95" x2="162" y2="78" stroke="currentColor" strokeWidth="2.3" />
+    <g className="fill-current text-[14px] font-bold" textAnchor="middle">
+      <text x="130" y="53">٦٠°</text>
+      <text x="64" y="168">٥٨°</text>
+      <text x="198" y="168">ع</text>
+      <text x="103" y="88">ب</text>
+      <text x="150" y="99" className="fill-amber-600 dark:fill-amber-300 text-[15px] font-bold">ك</text>
+    </g>
+  </svg>
+);
+
+export const Q98_40TwoRightTriangles: React.FC = () => (
+  <svg viewBox="0 0 290 190" className="w-full max-w-[280px] h-auto text-slate-800 dark:text-slate-100">
+    {/* Triangle أ ب د right-angled at أ (195,38): ب=(105,38), د=(195,128), ج=(40,145) */}
+    <polygon
+      points="195,38 105,38 195,128"
+      fill="rgba(6,182,212,0.08)"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinejoin="round"
+    />
+    <polygon
+      points="105,38 40,145 195,128"
+      fill="rgba(245,158,11,0.06)"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinejoin="round"
+    />
+    {/* Right-angle markers */}
+    <polyline points="181,38 181,52 195,52" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    <polyline points="116,49 107,60 96,53" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    <g className="fill-current text-[14px] font-bold" textAnchor="middle">
+      <text x="206" y="34">أ</text>
+      <text x="100" y="28">ب</text>
+      <text x="30" y="156">ج</text>
+      <text x="202" y="144">د</text>
+      <text x="150" y="28">٤ سم</text>
+      <text x="216" y="86">٣ سم</text>
+      <text x="64" y="138">٣٠°</text>
+    </g>
+  </svg>
+);
+
+export const Q98_43SquareFourQuarters: React.FC = () => (
+  <svg viewBox="0 0 220 215" className="w-full max-w-[210px] h-auto text-slate-800 dark:text-slate-100">
+    {/* Square (45,42) width 130 => r=65 */}
+    <rect
+      x="45"
+      y="42"
+      width="130"
+      height="130"
+      fill="#0284c7"
+      fillOpacity="0.88"
+      stroke="currentColor"
+      strokeWidth="2.5"
+    />
+    {/* 4 unshaded corner quarter circles of radius 65 */}
+    <path d="M 45 42 L 110 42 A 65 65 0 0 1 45 107 Z" className="fill-white dark:fill-slate-900" stroke="currentColor" strokeWidth="2.2" />
+    <path d="M 175 42 L 175 107 A 65 65 0 0 1 110 42 Z" className="fill-white dark:fill-slate-900" stroke="currentColor" strokeWidth="2.2" />
+    <path d="M 175 172 L 110 172 A 65 65 0 0 1 175 107 Z" className="fill-white dark:fill-slate-900" stroke="currentColor" strokeWidth="2.2" />
+    <path d="M 45 172 L 45 107 A 65 65 0 0 1 110 172 Z" className="fill-white dark:fill-slate-900" stroke="currentColor" strokeWidth="2.2" />
+    <text x="110" y="31" textAnchor="middle" className="fill-current text-[15px] font-bold">
+      ٤
+    </text>
+    <text x="192" y="112" textAnchor="middle" className="fill-current text-[15px] font-bold">
+      ٤
+    </text>
+  </svg>
+);

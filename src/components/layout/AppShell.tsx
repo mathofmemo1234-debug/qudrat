@@ -1,23 +1,33 @@
 import React, { useState } from 'react';
+import { User } from 'firebase/auth';
 import {
   Atom,
   BookOpen,
+  Check,
   ChevronDown,
   ChevronLeft,
   Compass,
+  Copy,
   Database,
   FolderTree,
   GraduationCap,
   LayoutDashboard,
+  LogIn,
   LogOut,
+  MessageCircle,
   Moon,
   ShieldCheck,
   Sparkles,
   Sun,
   Timer,
   Type,
+  UserCheck,
 } from 'lucide-react';
 import { MATH_FONTS, MathFontId, NormalizedPackManifest } from '../../types/qudrat';
+import {
+  buildWhatsAppRequestUrl,
+  WHATSAPP_DISPLAY,
+} from '../../utils/accessControl';
 import { toArabicDigits } from '../../utils/arabicNumbers';
 
 export type NavTab = 'dashboard' | 'foundations' | 'bank' | 'exam' | 'studio' | 'dedup' | 'admin';
@@ -36,6 +46,10 @@ interface AppShellProps {
   onSelectPack: (packId: string) => void;
   firebaseConnected?: boolean;
   isAdmin?: boolean;
+  hasFullAccess?: boolean;
+  currentUser?: User | null;
+  onOpenAuth?: () => void;
+  onSignOut?: () => void;
   onExitAdmin?: () => void;
   children: React.ReactNode;
 }
@@ -77,12 +91,24 @@ export const AppShell: React.FC<AppShellProps> = ({
   onSelectPack,
   firebaseConnected = false,
   isAdmin = false,
+  hasFullAccess = false,
+  currentUser = null,
+  onOpenAuth,
+  onSignOut,
   onExitAdmin,
   children,
 }) => {
   const [modelsTreeOpen, setModelsTreeOpen] = useState(true);
+  const [copiedUid, setCopiedUid] = useState(false);
   const navItems = isAdmin ? [...PUBLIC_NAV_ITEMS, ...ADMIN_NAV_ITEMS] : PUBLIC_NAV_ITEMS;
   const sortedPacks = [...packs].sort((a, b) => Number(a.code) - Number(b.code));
+
+  const handleCopyUserUid = () => {
+    if (!currentUser?.uid) return;
+    navigator.clipboard?.writeText(currentUser.uid).catch(() => {});
+    setCopiedUid(true);
+    window.setTimeout(() => setCopiedUid(false), 1800);
+  };
 
   return (
     <div
@@ -116,15 +142,123 @@ export const AppShell: React.FC<AppShellProps> = ({
               </div>
             </div>
 
-            {/* Mobile Theme Toggle */}
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              className="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800"
-              aria-label="تبديل المظهر"
-            >
-              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-700" />}
-            </button>
+            {/* Mobile Theme & Auth */}
+            <div className="lg:hidden flex items-center gap-1.5">
+              {currentUser ? (
+                <button
+                  type="button"
+                  onClick={onSignOut}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-rose-600 dark:text-rose-300"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  خروج
+                </button>
+              ) : (
+                onOpenAuth && (
+                  <button
+                    type="button"
+                    onClick={onOpenAuth}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-cyan-600 text-white text-[11px] font-bold"
+                  >
+                    <LogIn className="w-3.5 h-3.5" />
+                    دخول
+                  </button>
+                )
+              )}
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800"
+                aria-label="تبديل المظهر"
+              >
+                {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-700" />}
+              </button>
+            </div>
+          </div>
+
+          {/* Student Login / Account Status Card */}
+          <div className="mb-3 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-800/50 space-y-2">
+            {currentUser ? (
+              <>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-800 dark:text-white truncate">
+                    <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span className="truncate" dir="ltr">{currentUser.email || currentUser.uid}</span>
+                  </span>
+                  {onSignOut && (
+                    <button
+                      type="button"
+                      onClick={onSignOut}
+                      className="text-[11px] font-bold text-rose-500 hover:underline shrink-0"
+                    >
+                      خروج
+                    </button>
+                  )}
+                </div>
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <span
+                    className={`font-bold px-2 py-0.5 rounded-full ${
+                      hasFullAccess
+                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                    }`}
+                  >
+                    {isAdmin
+                      ? 'مدير المنصة ✓'
+                      : hasFullAccess
+                      ? 'عضوية كاملة مفعّلة ✓'
+                      : 'حساب مجاني (أول ١٠ أسئلة)'}
+                  </span>
+                  {!hasFullAccess && (
+                    <button
+                      type="button"
+                      onClick={handleCopyUserUid}
+                      title="نسخ معرّف الحساب لإرساله في واتساب التفعيل"
+                      className="inline-flex items-center gap-1 text-[10px] font-bold text-cyan-700 dark:text-cyan-300 hover:underline"
+                    >
+                      {copiedUid ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                      {copiedUid ? 'تم النسخ' : 'نسخ UID'}
+                    </button>
+                  )}
+                </div>
+                {!hasFullAccess && (
+                  <a
+                    href={buildWhatsAppRequestUrl({
+                      contextLabel: 'تفعيل العضوية الكاملة',
+                      userEmail: currentUser.email,
+                      userUid: currentUser.uid,
+                    })}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition-colors"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    تفعيل واتساب ({WHATSAPP_DISPLAY})
+                  </a>
+                )}
+              </>
+            ) : (
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-xs font-extrabold text-slate-800 dark:text-white">
+                    حساب المتدرب
+                  </div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    أول ١٠ أسئلة مجاناً/نموذج
+                  </div>
+                </div>
+                {onOpenAuth && (
+                  <button
+                    type="button"
+                    onClick={onOpenAuth}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-l from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white text-xs font-bold shadow-xs shrink-0"
+                  >
+                    <LogIn className="w-3.5 h-3.5" />
+                    تسجيل الدخول
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Active Bank Badge (Clean for Students, Admin Badge only for Admin) */}

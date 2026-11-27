@@ -191,3 +191,65 @@ export async function saveCloudUserProgress(
     updatedAt: new Date().toISOString(),
   });
 }
+
+export interface SubscriberRecord {
+  uid: string;
+  active: boolean;
+  email?: string;
+  note?: string;
+  activatedAt: string;
+  activatedBy?: string;
+}
+
+export async function checkUserHasSubscription(uid: string): Promise<boolean> {
+  const services = getFirebaseServices();
+  if (!services || !uid) return false;
+  try {
+    const snap = await getDoc(doc(services.db, 'subscriptions', uid));
+    return snap.exists() && snap.data().active === true;
+  } catch {
+    return false;
+  }
+}
+
+export async function listSubscribers(): Promise<SubscriberRecord[]> {
+  const services = getFirebaseServices();
+  if (!services) return [];
+  const snap = await getDocs(collection(services.db, 'subscriptions'));
+  const rows: SubscriberRecord[] = [];
+  snap.forEach((docSnap) => {
+    const d = docSnap.data();
+    rows.push({
+      uid: docSnap.id,
+      active: d.active === true,
+      email: typeof d.email === 'string' ? d.email : undefined,
+      note: typeof d.note === 'string' ? d.note : undefined,
+      activatedAt: String(d.activatedAt ?? ''),
+      activatedBy: typeof d.activatedBy === 'string' ? d.activatedBy : undefined,
+    });
+  });
+  return rows;
+}
+
+export async function setUserSubscription(
+  uid: string,
+  payload: { active: boolean; email?: string; note?: string; activatedBy: string }
+): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) throw new Error('لم يتم تهيئة Firebase بعد.');
+  const cleanUid = uid.trim();
+  if (!cleanUid) throw new Error('يرجى إدخال UID الطالب.');
+  await setDoc(doc(services.db, 'subscriptions', cleanUid), {
+    active: payload.active,
+    ...(payload.email?.trim() ? { email: payload.email.trim() } : {}),
+    ...(payload.note?.trim() ? { note: payload.note.trim() } : {}),
+    activatedAt: new Date().toISOString(),
+    activatedBy: payload.activatedBy || 'admin',
+  });
+}
+
+export async function deleteUserSubscription(uid: string): Promise<void> {
+  const services = getFirebaseServices();
+  if (!services) throw new Error('لم يتم تهيئة Firebase بعد.');
+  await deleteDoc(doc(services.db, 'subscriptions', uid.trim()));
+}

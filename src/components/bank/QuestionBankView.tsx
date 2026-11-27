@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { User } from 'firebase/auth';
 import {
   ArrowRight,
   Bookmark,
@@ -10,6 +11,9 @@ import {
   GitCompare,
   GraduationCap,
   Image as ImageIcon,
+  Lock,
+  LogIn,
+  MessageCircle,
   RotateCcw,
   Search,
 } from 'lucide-react';
@@ -22,7 +26,15 @@ import {
   NormalizedQuestion,
   QuestionCategory,
 } from '../../types/qudrat';
+import {
+  buildWhatsAppRequestUrl,
+  FREE_QUESTIONS_PER_PACK,
+  isQuestionUnlocked,
+  WHATSAPP_DISPLAY,
+  WHATSAPP_INTL,
+} from '../../utils/accessControl';
 import { normalizeArabic, toArabicDigits } from '../../utils/arabicNumbers';
+import { LockedQuestionCard } from '../common/LockedQuestionCard';
 import { QuestionCard } from './QuestionCard';
 
 interface QuestionBankViewProps {
@@ -36,6 +48,9 @@ interface QuestionBankViewProps {
   onReturnToFoundations?: (lessonId?: string) => void;
   bookmarks: string[];
   isAdmin?: boolean;
+  hasFullAccess?: boolean;
+  currentUser?: User | null;
+  onOpenAuth?: () => void;
   onToggleBookmark: (id: string) => void;
   onRecordAnswer: (id: string, isCorrect: boolean) => void;
 }
@@ -51,6 +66,9 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
   onReturnToFoundations,
   bookmarks,
   isAdmin = false,
+  hasFullAccess = false,
+  currentUser = null,
+  onOpenAuth,
   onToggleBookmark,
   onRecordAnswer,
 }) => {
@@ -404,22 +422,77 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
         </div>
       ) : (
         <div className="space-y-4">
-          {filtered.map((q) => (
-            <QuestionCard
-              key={`${q.id}-${showAllSolutions ? 'open' : 'closed'}`}
-              question={q}
-              selectedChoice={answers[q.id]}
-              onSelectChoice={(choice) => {
-                setAnswers((prev) => ({ ...prev, [q.id]: choice }));
-                onRecordAnswer(q.id, choice === q.correctAnswer);
-              }}
-              bookmarked={bookmarks.includes(q.id)}
-              onToggleBookmark={() => onToggleBookmark(q.id)}
-              showSolutionDefault={showAllSolutions}
-              isAdmin={isAdmin}
-              onSelectSimilarQuestion={(targetId) => setFocusedQuestionId(targetId)}
-            />
-          ))}
+          {!hasFullAccess &&
+            filtered.some((q) => !isQuestionUnlocked(q, false, activePackManifest)) && (
+              <div className="rounded-2xl border border-emerald-500/35 bg-gradient-to-l from-emerald-50/90 via-white to-amber-50/70 dark:from-emerald-950/30 dark:via-slate-900 dark:to-amber-950/20 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-start gap-2.5">
+                  <Lock className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                  <div className="space-y-0.5">
+                    <div className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
+                      أول {toArabicDigits(FREE_QUESTIONS_PER_PACK)} أسئلة من كل نموذج متاحة مجاناً بالكامل
+                    </div>
+                    <p className="text-xs text-slate-600 dark:text-slate-300">
+                      لفتح بقية الأسئلة ({toArabicDigits(filtered.filter((q) => !isQuestionUnlocked(q, false, activePackManifest)).length)} سؤالاً إضافياً في العرض الحالي) اطلب التفعيل عبر الواتساب: <span dir="ltr" className="font-bold">{WHATSAPP_INTL}</span>
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <a
+                    href={buildWhatsAppRequestUrl({
+                      contextLabel: activePackManifest
+                        ? `نموذج ${toArabicDigits(activePackManifest.code)}`
+                        : 'فتح جميع أسئلة النماذج',
+                      userEmail: currentUser?.email,
+                      userUid: currentUser?.uid,
+                    })}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>طلب عبر واتساب ({WHATSAPP_DISPLAY})</span>
+                  </a>
+                  {!currentUser && onOpenAuth && (
+                    <button
+                      type="button"
+                      onClick={onOpenAuth}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200"
+                    >
+                      <LogIn className="w-3.5 h-3.5 text-cyan-600" />
+                      تسجيل الدخول
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+          {filtered.map((q) =>
+            isQuestionUnlocked(q, hasFullAccess, activePackManifest) ? (
+              <QuestionCard
+                key={`${q.id}-${showAllSolutions ? 'open' : 'closed'}`}
+                question={q}
+                selectedChoice={answers[q.id]}
+                onSelectChoice={(choice) => {
+                  setAnswers((prev) => ({ ...prev, [q.id]: choice }));
+                  onRecordAnswer(q.id, choice === q.correctAnswer);
+                }}
+                bookmarked={bookmarks.includes(q.id)}
+                onToggleBookmark={() => onToggleBookmark(q.id)}
+                showSolutionDefault={showAllSolutions}
+                isAdmin={isAdmin}
+                onSelectSimilarQuestion={(targetId) => setFocusedQuestionId(targetId)}
+              />
+            ) : (
+              <LockedQuestionCard
+                key={`locked-${q.id}`}
+                question={q}
+                userEmail={currentUser?.email}
+                userUid={currentUser?.uid}
+                isSignedIn={Boolean(currentUser)}
+                onOpenAuth={() => onOpenAuth?.()}
+              />
+            )
+          )}
         </div>
       )}
     </div>

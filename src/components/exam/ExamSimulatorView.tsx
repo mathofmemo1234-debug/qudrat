@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { User } from 'firebase/auth';
 import {
   Award,
   CheckCircle2,
@@ -6,12 +7,22 @@ import {
   ChevronRight,
   Clock,
   Flag,
+  Lock,
+  LogIn,
+  MessageCircle,
   Play,
   RotateCcw,
   Sliders,
   XCircle,
 } from 'lucide-react';
 import { CATEGORY_META, ChoiceKey, Question, QuestionCategory } from '../../types/qudrat';
+import {
+  buildWhatsAppRequestUrl,
+  FREE_QUESTIONS_PER_PACK,
+  isQuestionUnlocked,
+  WHATSAPP_DISPLAY,
+  WHATSAPP_INTL,
+} from '../../utils/accessControl';
 import { toArabicDigits } from '../../utils/arabicNumbers';
 import { QuestionCard } from '../bank/QuestionCard';
 
@@ -21,6 +32,9 @@ interface ExamSimulatorViewProps {
   onConsumeAutoStart?: () => void;
   customSession?: { questions: Question[]; title: string } | null;
   onConsumeCustomSession?: () => void;
+  hasFullAccess?: boolean;
+  currentUser?: User | null;
+  onOpenAuth?: () => void;
   onRecordAnswer: (id: string, isCorrect: boolean) => void;
 }
 
@@ -32,11 +46,19 @@ export const ExamSimulatorView: React.FC<ExamSimulatorViewProps> = ({
   onConsumeAutoStart,
   customSession = null,
   onConsumeCustomSession,
+  hasFullAccess = false,
+  currentUser = null,
+  onOpenAuth,
   onRecordAnswer,
 }) => {
+  const unlockedPool = useMemo(
+    () => questions.filter((q) => isQuestionUnlocked(q, hasFullAccess)),
+    [questions, hasFullAccess]
+  );
+
   const [phase, setPhase] = useState<ExamPhase>('setup');
   const [categoryFilter, setCategoryFilter] = useState<QuestionCategory | 'all'>('all');
-  const [questionCount, setQuestionCount] = useState<number>(Math.min(48, questions.length));
+  const [questionCount, setQuestionCount] = useState<number>(Math.min(48, unlockedPool.length));
   const [timerEnabled, setTimerEnabled] = useState<boolean>(true);
   const [sessionTitle, setSessionTitle] = useState<string>('');
 
@@ -54,12 +76,13 @@ export const ExamSimulatorView: React.FC<ExamSimulatorViewProps> = ({
     explicitPool?: Question[],
     title = ''
   ) => {
-    const chosen = explicitPool
-      ? explicitPool
-      : (cat === 'all' ? questions : questions.filter((q) => q.category === cat)).slice(
+    const rawChosen = explicitPool
+      ? explicitPool.filter((q) => isQuestionUnlocked(q, hasFullAccess))
+      : (cat === 'all' ? unlockedPool : unlockedPool.filter((q) => q.category === cat)).slice(
           0,
-          Math.max(1, Math.min(count, questions.length))
+          Math.max(1, Math.min(count, unlockedPool.length))
         );
+    const chosen = rawChosen.length > 0 ? rawChosen : unlockedPool.slice(0, 1);
     setExamQuestions(chosen);
     setSessionTitle(title);
     setCurrentIndex(0);
@@ -77,8 +100,8 @@ export const ExamSimulatorView: React.FC<ExamSimulatorViewProps> = ({
       onConsumeCustomSession?.();
       return;
     }
-    if (autoStartFull && questions.length > 0) {
-      startSession('all', questions.length, true);
+    if (autoStartFull && unlockedPool.length > 0) {
+      startSession('all', unlockedPool.length, true);
       onConsumeAutoStart?.();
     }
   }, [autoStartFull, customSession]);
@@ -134,8 +157,8 @@ export const ExamSimulatorView: React.FC<ExamSimulatorViewProps> = ({
   if (phase === 'setup') {
     const availableCount =
       categoryFilter === 'all'
-        ? questions.length
-        : questions.filter((q) => q.category === categoryFilter).length;
+        ? unlockedPool.length
+        : unlockedPool.filter((q) => q.category === categoryFilter).length;
 
     return (
       <div className="max-w-3xl mx-auto space-y-6">
@@ -147,6 +170,47 @@ export const ExamSimulatorView: React.FC<ExamSimulatorViewProps> = ({
             تدرب تحت ظروف الاختبار الحقيقية مع مؤقت زمني، علامة المراجعة، وتقرير تشخيصي دقيق
           </p>
         </div>
+
+        {!hasFullAccess && unlockedPool.length < questions.length && (
+          <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-2.5 text-xs">
+              <Lock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <div className="space-y-0.5">
+                <div className="font-extrabold text-slate-900 dark:text-white">
+                  وضع التجربة المجانية: أول {toArabicDigits(FREE_QUESTIONS_PER_PACK)} أسئلة من كل نموذج ({toArabicDigits(unlockedPool.length)} سؤالاً متاحاً)
+                </div>
+                <div className="text-slate-600 dark:text-slate-300">
+                  لفتح المحاكي الكامل لجميع الأسئلة ({toArabicDigits(questions.length)} سؤالاً)، اطلب التفعيل عبر واتساب <span dir="ltr" className="font-bold">{WHATSAPP_INTL}</span>
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <a
+                href={buildWhatsAppRequestUrl({
+                  contextLabel: 'تفعيل محاكي الاختبار الكامل',
+                  userEmail: currentUser?.email,
+                  userUid: currentUser?.uid,
+                })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                واتساب ({WHATSAPP_DISPLAY})
+              </a>
+              {!currentUser && onOpenAuth && (
+                <button
+                  type="button"
+                  onClick={onOpenAuth}
+                  className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold"
+                >
+                  <LogIn className="w-3.5 h-3.5 text-cyan-600" />
+                  دخول
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/85 p-6 space-y-5 shadow-sm">
           <div className="flex items-center gap-2 text-sm font-extrabold text-cyan-600 dark:text-cyan-400">
@@ -165,15 +229,15 @@ export const ExamSimulatorView: React.FC<ExamSimulatorViewProps> = ({
                   const val = e.target.value as QuestionCategory | 'all';
                   setCategoryFilter(val);
                   const maxForCat =
-                    val === 'all' ? questions.length : questions.filter((q) => q.category === val).length;
+                    val === 'all' ? unlockedPool.length : unlockedPool.filter((q) => q.category === val).length;
                   setQuestionCount(maxForCat);
                 }}
                 className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-semibold"
               >
-                <option value="all">الاختبار الشامل (جميع المجالات • {toArabicDigits(questions.length)})</option>
+                <option value="all">الاختبار الشامل (المتاح • {toArabicDigits(unlockedPool.length)})</option>
                 {(Object.keys(CATEGORY_META) as QuestionCategory[]).map((cat) => (
                   <option key={cat} value={cat}>
-                    {CATEGORY_META[cat].label} ({toArabicDigits(questions.filter((q) => q.category === cat).length)})
+                    {CATEGORY_META[cat].label} ({toArabicDigits(unlockedPool.filter((q) => q.category === cat).length)})
                   </option>
                 ))}
               </select>

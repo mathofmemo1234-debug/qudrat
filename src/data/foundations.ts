@@ -90,6 +90,9 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
       },
     ],
     linkedQuestionIds: [
+      'p98-q06',
+      'p98-q35',
+      'p98-q36',
       'p99-q03',
       'p99-q04',
       'p99-q09',
@@ -149,6 +152,9 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
       },
     ],
     linkedQuestionIds: [
+      'p98-q04',
+      'p98-q23',
+      'p98-q38',
       'p99-q07',
       'p99-q17',
       'p99-q29',
@@ -198,7 +204,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
           'لمقارنة أداء شخصين أو سعرين، نوحّد المقام (إما وحدة زمنية واحدة كساعة واحدة، أو نستخدم التدرج المنتظم بضرب النسبة إلى الضعف أو الثلاثة أمثال).',
       },
     ],
-    linkedQuestionIds: ['p99-q01', 'p99-q06', 'p99-q28', 'p100-q14', 'p100-q44'],
+    linkedQuestionIds: ['p98-q09', 'p98-q11', 'p98-q14', 'p98-q34', 'p99-q01', 'p99-q06', 'p99-q28', 'p100-q14'],
     autoMatch: {
       categories: ['arithmetic', 'comparisons', 'statistics'],
       keywords: ['نسبة', 'تناسب', 'معدل', 'تحويل', 'مئوية'],
@@ -239,7 +245,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
           'إذا أنهى الأول عملاً في ٣ ساعات والثاني في ٦ ساعات، ينهيانه معاً في [[frac{3 × 6}{3 + 6} = 2]] ساعة.',
       },
     ],
-    linkedQuestionIds: ['p100-q04', 'p100-q12', 'p100-q43'],
+    linkedQuestionIds: ['p98-q08', 'p98-q09', 'p98-q25', 'p100-q04', 'p100-q12', 'p100-q43'],
     autoMatch: {
       categories: ['arithmetic', 'comparisons'],
       keywords: ['سرعة', 'مسافة', 'ساعة', 'دقيقة', 'زمن', 'أسبوع'],
@@ -267,10 +273,10 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
         },
       },
       {
-        title: 'استكشاف أنماط المتتابعات غير الخطية',
-        formula: 'افحص الفروق الأولى: إذا كانت [[4 ، 9 ، 16 ، 25]] فهي مربعات متتالية',
+        title: 'استكشاف أنماط المتتابعات غير الخطية وجداول الدوال',
+        formula: 'في جداول الدوال التربيعية: افحص العلاقة [[المخرج = pow{المدخل}{2} + ثابت]]',
         explanation:
-          'إذا لم يكن الفرق بين الحدود ثابتاً فاحسب الفرق بين كل حدين متتاليين؛ ستظهر لك متتابعة جديدة إما بمضاعفة أو بإضافة مربعات الأعداد.',
+          'إذا لم يكن الفرق بين الحدود ثابتاً فاحسب الفرق بين كل حدين متتاليين؛ ستظهر لك متتابعة جديدة بمربعات الأعداد. وفي جداول المدخلات والمخرجات (مثل ٢ ← ٥، ٤ ← ١٧، ٨ ← ٦٥) جرّب تربيع المدخل مع إضافة ١.',
       },
       {
         title: 'مبدأ العد والتباديل والتوافيق والاحتمال',
@@ -280,7 +286,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
         quickTip: 'ابدأ دائماً بملء الخانة صاحبة الشرط (مثل الآحاد في العدد الزوجي).',
       },
     ],
-    linkedQuestionIds: ['p99-q02', 'p99-q05', 'p99-q16', 'p99-q25', 'p100-q26', 'p100-q45'],
+    linkedQuestionIds: ['p98-q31', 'p99-q02', 'p99-q05', 'p99-q16', 'p99-q25', 'p100-q26', 'p100-q45'],
     autoMatch: {
       categories: ['arithmetic', 'algebra'],
       keywords: ['متتابعة', 'ترتيب', 'طرق', 'محطة', 'ثلث', 'عدد زوجي', 'احتمال'],
@@ -322,8 +328,20 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
           'في المعادلات الطويلة أو المعادلات التربيعية البسيطة، تجريب الخيارات أو تبسيط الكسور قبل الضرب التبادلي يختصر ثلثي الوقت.',
         quickTip: 'في المعادلات ذات الطرفين الكسريين مثل [[frac{س - 2}{2 - ص} = -1]]، اضرب إشارة السالب في المقام مباشرة لتقلبه.',
       },
+      {
+        title: 'الحلّان الموجب والسالب للمعادلة التربيعية والقاسم المشترك الجبري',
+        formula: '[[pow{أ}{2} = ك ← أ = ± sqrt{ك}]] ، القاسم المشترك لـ [[س]] و [[2 س]] هو [[س]]',
+        explanation:
+          'عند أخذ الجذر التربيعي لمتغير مربعه يساوي عدداً موجباً (دون تقييد أن المتغير موجب)، يجب أخذ القيمتين الموجبة والسالبة [[±]]. وإذا كان أحد الحدين مضاعفاً للآخر، فالقاسم المشترك الأكبر هو الأصغر.',
+      },
     ],
     linkedQuestionIds: [
+      'p98-q12',
+      'p98-q18',
+      'p98-q30',
+      'p98-q32',
+      'p98-q37',
+      'p98-q41',
       'p99-q11',
       'p99-q13',
       'p99-q23',
@@ -373,7 +391,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
           'إذا كانت الأسس مثل ٢٢ و٣٣ أو ٤٤ و٥٥، اقسم الأسين على القاسم المشترك الأكبر لهما (مثل ١١) لتصبح أرقاماً صغيرة يسهل حسابها.',
       },
     ],
-    linkedQuestionIds: ['p99-q15', 'p99-q33', 'p99-q35', 'p100-q22', 'p100-q33'],
+    linkedQuestionIds: ['p98-q01', 'p98-q10', 'p98-q19', 'p98-q46', 'p99-q15', 'p99-q33', 'p99-q35', 'p100-q22', 'p100-q33'],
     autoMatch: {
       categories: ['algebra', 'comparisons'],
       keywords: ['أسس', 'قوى', 'معادلة أسية'],
@@ -413,7 +431,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
           'يجب أن يكون عدد الخانات العشرية تحت الجذر التربيعي زوجياً ليخرج جذره بنصف عدد الخانات.',
       },
     ],
-    linkedQuestionIds: ['p99-q12', 'p99-q36', 'p99-q47', 'p100-q08', 'p100-q16', 'p100-q39'],
+    linkedQuestionIds: ['p98-q04', 'p98-q47', 'p98-q48', 'p99-q12', 'p99-q36', 'p99-q47', 'p100-q08', 'p100-q16', 'p100-q39'],
     autoMatch: {
       categories: ['algebra', 'comparisons'],
       keywords: ['جذر', 'جذور', 'أسس كسرية'],
@@ -449,7 +467,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
         quickTip: 'في المعادلات والمقارنات، تخلص من الحدود المتطابقة في الطرفين ثم قسّم أو بسّط لإيجاد قيمة المجهول أو إشارة الفرق.',
       },
     ],
-    linkedQuestionIds: ['p99-q30', 'p100-q11'],
+    linkedQuestionIds: ['p98-q02', 'p98-q03', 'p99-q30', 'p100-q11'],
     autoMatch: {
       categories: ['algebra', 'comparisons'],
       keywords: ['مربعين', 'متطابقة', 'عبارات جبرية'],
@@ -476,10 +494,10 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
         quickTip: 'في التقاء ٣ خماسيات منتظمة حول رأس واحدة، الزاوية المتبقية = [[deg{360} - 3 × deg{108} = deg{36}]].',
       },
       {
-        title: 'حرف M والتوازي داخل المستطيل',
-        formula: 'الزاوية الوسطى بين خطين داخل مستقيمين متوازيين = مجموع الزاويتين المحصورتين عند الرأسين',
+        title: 'حرف M وحرف Z (التوازي) والزاوية الخارجة في المثلث',
+        formula: 'الزاوية الخارجة للمثلث = مجموع الزاويتين الداخليتين غير المجاورتين لها',
         explanation:
-          'بما أن ضلعي المستطيل المتقابلين متوازيان، فكل خطين يلتقيان داخله يطبقان قاعدة التبادل وحرف M مباشرةً أو عبر زوايا المثلث المتممة لـ ٩٠°.',
+          'في المستقيمان المتوازيان، تتساوى الزاويتان المتبادلتان داخلياً على شكل حرف Z. وفي المثلثات، استغل الزاوية الخارجة بجمع الداخليتين البعيدتين دون الحاجة لإيجاد الزاوية الثالثة ثم الطرح من ١٨٠°.',
         workedExample: {
           problem: 'مستطيل به زاويتان مع الجانبين ٧٠° و٧٥° تلتقيان في س',
           solution: '[[س = deg{70} + deg{75} = deg{145}]].',
@@ -492,7 +510,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
           'يتحرك عقرب الساعات ٣٠° كل ساعة (ونصف درجة كل دقيقة)، بينما يتحرك عقرب الدقائق ٦° كل دقيقة. وإذا تأخرت الساعة أو تقدمت نحسب أولاً مقدار التأخير الكلي ونعدّله على الساعة.',
       },
     ],
-    linkedQuestionIds: ['p99-q18', 'p100-q25', 'p100-q28', 'p100-q29', 'p100-q30', 'p100-q40'],
+    linkedQuestionIds: ['p98-q16', 'p98-q33', 'p99-q18', 'p100-q25', 'p100-q28', 'p100-q29', 'p100-q30', 'p100-q40'],
     autoMatch: {
       categories: ['geometry', 'comparisons'],
       keywords: ['زاوية', 'زوايا', 'خماسي', 'ساعة', 'عقرب', 'رباعي'],
@@ -527,7 +545,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
         },
       },
     ],
-    linkedQuestionIds: ['p99-q20', 'p99-q24', 'p100-q41', 'p100-q42', 'p100-q48'],
+    linkedQuestionIds: ['p98-q40', 'p99-q20', 'p99-q24', 'p100-q41', 'p100-q42', 'p100-q48'],
     autoMatch: {
       categories: ['geometry', 'comparisons'],
       keywords: ['مثلث', 'فيثاغورس', 'قائم', 'متطابق الأضلاع'],
@@ -567,7 +585,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
           'إذا قُسم شريط أفقي إلى ٥ أجزاء متجاورة، نرقمها من ١ إلى ٥ ثم نجمع الأرقام (١+٢+٣+٤+٥ = ١٥).',
       },
     ],
-    linkedQuestionIds: ['p99-q14', 'p99-q38', 'p99-q44', 'p100-q01', 'p100-q32', 'p100-q39'],
+    linkedQuestionIds: ['p98-q17', 'p98-q23', 'p98-q24', 'p99-q14', 'p99-q38', 'p99-q44', 'p100-q01', 'p100-q32', 'p100-q39'],
     autoMatch: {
       categories: ['geometry', 'comparisons'],
       keywords: ['مربع', 'مستطيل', 'مدرج', 'عد المستطيلات', 'متوازي أضلاع'],
@@ -595,13 +613,17 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
         },
       },
       {
-        title: 'الزاوية المحيطية المرسومة على القطر',
-        formula: 'أي مثلث رأسه على الدائرة وقاعدته قطر فيها ← هو مثلث قائم الزاوية ووتره القطر',
+        title: 'المماس العمودي والزاوية المحيطية المرسومة على القطر',
+        formula: 'نصف القطر عند نقطة التماس عمودي على المماس ([[deg{90}]]) ، والمحيطية المرسومة على القطر قائمة',
         explanation:
-          'في الدائرة، كل أنصاف الأقطار متساوية الطول؛ فإذا نُزّل نصف قطر عمودياً من المركز إلى المحيط تكوّن مثلثان قائمان متطابقا الساقين، وتر كل منهما [[نق sqrt{2}]].',
+          'أول خطوة في أي مسألة بها مماس ودائرة هي رسم نصف القطر إلى نقطة التماس لتكوين زاوية [[deg{90}]]. وإذا قُسم مربع ضلعه ل إلى ٤ أرباع دوائر في الأركان فمجموعها يساوي دائرة كاملة نصف قطرها نصف ضلع المربع.',
+        workedExample: {
+          problem: 'مربع ضلعه ٤ وبداخله ٤ أرباع دوائر في أركانه، أوجد مساحة الوسط المظلل',
+          solution: 'نصف القطر = ٢ ← الدائرة = [[4 ط]] ← المظلل = [[16 - 4 ط]].',
+        },
       },
     ],
-    linkedQuestionIds: ['p99-q37', 'p100-q41', 'p100-q42', 'p100-q48'],
+    linkedQuestionIds: ['p98-q27', 'p98-q43', 'p99-q37', 'p100-q41', 'p100-q42', 'p100-q48'],
     autoMatch: {
       categories: ['geometry'],
       keywords: ['دائرة', 'قطر', 'نصف قطر', 'مظلل', 'ربع دائرة'],
@@ -665,13 +687,19 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
         },
       },
       {
+        title: 'قاعدة الاستبدال في المتوسط الحسابي',
+        formula: '[[متوسط الجديدين = متوسط المأخوذين + frac{عدد الكل × الزيادة في المتوسط}{عدد المستبدلين}]]',
+        explanation:
+          'إذا سحبنا شخصين وأضفنا بدلهما شخصين فارتفع متوسط الـ ٨ أفراد بمقدار ٢، فالمجموع زاد بمقدار [[8 × 2 = 16]]، ونضيفها لمجموع الرجلين قبل القسمة على ٢.',
+      },
+      {
         title: 'الوسيط والمنوال والمدى',
         formula: '[[الوسيط]]: القيمة الوسطى بعد الترتيب ، [[المنوال]]: الأكثر تكراراً ، [[المدى = الأكبر − الأصغر]]',
         explanation:
           'في المتتابعات الحسابية المنتظمة (تزيد بمقدار ثابت)، يكون المتوسط الحسابي مساوياً تماماً للوسيط (الحد الأوسط).',
       },
     ],
-    linkedQuestionIds: ['p99-q08', 'p100-q18', 'p100-q20', 'p100-q25'],
+    linkedQuestionIds: ['p98-q07', 'p98-q20', 'p98-q45', 'p99-q08', 'p100-q18', 'p100-q20', 'p100-q25'],
     autoMatch: {
       categories: ['statistics'],
       keywords: ['متوسط', 'معدل', 'وسيط', 'منوال'],
@@ -707,6 +735,14 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
       },
     ],
     linkedQuestionIds: [
+      'p98-q05',
+      'p98-q13',
+      'p98-q14',
+      'p98-q15',
+      'p98-q22',
+      'p98-q26',
+      'p98-q39',
+      'p98-q44',
       'p99-q01',
       'p100-q02',
       'p100-q03',
@@ -753,8 +789,14 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
         explanation:
           'تأكد أولاً من قراءة وحدة الجدول (لكل حبة أو لكل ١٠٠ جم أو نسبة مئوية) ثم احسب الفرق أو النسبة المطلوبة بدقة.',
       },
+      {
+        title: 'قانون الحدث المتمم في الاحتمالات',
+        formula: '[[احتمال الحدوث + احتمال عدم الحدوث = 100%]]',
+        explanation:
+          'إذا كان احتمال عدم وقوع الحدث ٣٠٪، فإن احتمال وقوعه فوراً هو [[100% - 30% = 70%]].',
+      },
     ],
-    linkedQuestionIds: ['p99-q19', 'p100-q13', 'p100-q14'],
+    linkedQuestionIds: ['p98-q20', 'p98-q21', 'p98-q28', 'p98-q29', 'p98-q42', 'p99-q19', 'p100-q13', 'p100-q14'],
     autoMatch: {
       categories: ['statistics'],
       keywords: ['جدول', 'جداول', 'شوال', 'فيتامين'],
@@ -794,6 +836,13 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
       },
     ],
     linkedQuestionIds: [
+      'p98-q01',
+      'p98-q08',
+      'p98-q09',
+      'p98-q11',
+      'p98-q19',
+      'p98-q46',
+      'p98-q47',
       'p99-q10',
       'p99-q12',
       'p99-q14',
@@ -812,7 +861,6 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
       'p100-q35',
       'p100-q39',
       'p100-q43',
-      'p100-q44',
     ],
     autoMatch: {
       categories: ['comparisons'],
@@ -825,7 +873,14 @@ export function resolveLessonQuestions(
   lesson: FoundationLesson,
   allQuestions: NormalizedQuestion[]
 ): NormalizedQuestion[] {
-  const byId = new Map(allQuestions.map((q) => [q.id, q]));
+  const byId = new Map<string, NormalizedQuestion>();
+  for (const q of allQuestions) {
+    byId.set(q.id, q);
+    for (const ap of q.appearances) {
+      const codePrefix = ap.packId.replace(/^pack-/, 'p');
+      byId.set(`${codePrefix}-q${String(ap.originalNumber).padStart(2, '0')}`, q);
+    }
+  }
   const result: NormalizedQuestion[] = [];
   const seen = new Set<string>();
 
@@ -844,7 +899,7 @@ export function resolveLessonQuestions(
 
     for (const q of allQuestions) {
       if (seen.has(q.id)) continue;
-      if (q.packId === 'pack-99' || q.packId === 'pack-100') continue;
+      if (q.packId === 'pack-98' || q.packId === 'pack-99' || q.packId === 'pack-100') continue;
       if (allowedCats.size > 0 && !allowedCats.has(q.category)) continue;
 
       const haystack = normalizeArabic(

@@ -127,20 +127,55 @@ function jaccard(a: Set<string>, b: Set<string>): number {
   return union === 0 ? 0 : inter / union;
 }
 
+interface QuestionFeatures {
+  tokens: Set<string>;
+  bigrams: Set<string>;
+  choices: Set<string>;
+  maskedTokens: Set<string>;
+  maskedBigrams: Set<string>;
+}
+
+const FEATURES_CACHE = new WeakMap<Question, QuestionFeatures>();
+
+function getQuestionFeatures(q: Question): QuestionFeatures {
+  const cached = FEATURES_CACHE.get(q);
+  if (cached) return cached;
+
+  const rawText = `${q.prompt} ${q.comparisonValues?.first ?? ''} ${q.comparisonValues?.second ?? ''}`;
+  const tokens = getTokens(rawText);
+  const bigrams = getBigrams(rawText);
+  const choices = new Set(CHOICE_KEYS.map((k) => normalizeArabic(q.choices[k] ?? '')));
+
+  const masked = maskNumbers(rawText);
+  const maskedTokens = new Set(masked.split(' ').filter(Boolean));
+  const maskedBigrams = new Set<string>();
+  const compactMasked = masked.replace(/\s+/g, '');
+  for (let i = 0; i < compactMasked.length - 1; i++) {
+    maskedBigrams.add(compactMasked.slice(i, i + 2));
+  }
+
+  const features: QuestionFeatures = {
+    tokens,
+    bigrams,
+    choices,
+    maskedTokens,
+    maskedBigrams,
+  };
+  FEATURES_CACHE.set(q, features);
+  return features;
+}
+
 /**
  * Computes weighted similarity [0..1] between two questions combining
  * token overlap, character bigrams, and choice set overlap.
  */
 export function computeQuestionSimilarity(a: Question, b: Question): number {
-  const textA = `${a.prompt} ${a.comparisonValues?.first ?? ''} ${a.comparisonValues?.second ?? ''}`;
-  const textB = `${b.prompt} ${b.comparisonValues?.first ?? ''} ${b.comparisonValues?.second ?? ''}`;
+  const fA = getQuestionFeatures(a);
+  const fB = getQuestionFeatures(b);
 
-  const tokenSim = jaccard(getTokens(textA), getTokens(textB));
-  const bigramSim = jaccard(getBigrams(textA), getBigrams(textB));
-
-  const choicesA = new Set(CHOICE_KEYS.map((k) => normalizeArabic(a.choices[k] ?? '')));
-  const choicesB = new Set(CHOICE_KEYS.map((k) => normalizeArabic(b.choices[k] ?? '')));
-  const choiceSim = jaccard(choicesA, choicesB);
+  const tokenSim = jaccard(fA.tokens, fB.tokens);
+  const bigramSim = jaccard(fA.bigrams, fB.bigrams);
+  const choiceSim = jaccard(fA.choices, fB.choices);
 
   const diagramBonus = a.diagramId && b.diagramId && a.diagramId === b.diagramId ? 0.08 : 0;
   const raw = tokenSim * 0.48 + bigramSim * 0.34 + choiceSim * 0.18 + diagramBonus;
@@ -152,21 +187,11 @@ export function computeQuestionSimilarity(a: Question, b: Question): number {
  * with changed numbers (e.g. different speed/time/angles) are recognized.
  */
 export function computeTemplateSimilarity(a: Question, b: Question): number {
-  const textA = maskNumbers(
-    `${a.prompt} ${a.comparisonValues?.first ?? ''} ${a.comparisonValues?.second ?? ''}`
+  const fA = getQuestionFeatures(a);
+  const fB = getQuestionFeatures(b);
+  return Number(
+    (jaccard(fA.maskedTokens, fB.maskedTokens) * 0.55 + jaccard(fA.maskedBigrams, fB.maskedBigrams) * 0.45).toFixed(3)
   );
-  const textB = maskNumbers(
-    `${b.prompt} ${b.comparisonValues?.first ?? ''} ${b.comparisonValues?.second ?? ''}`
-  );
-  const tokA = new Set(textA.split(' ').filter(Boolean));
-  const tokB = new Set(textB.split(' ').filter(Boolean));
-  const biA = new Set<string>();
-  const biB = new Set<string>();
-  const cA = textA.replace(/\s+/g, '');
-  const cB = textB.replace(/\s+/g, '');
-  for (let i = 0; i < cA.length - 1; i++) biA.add(cA.slice(i, i + 2));
-  for (let i = 0; i < cB.length - 1; i++) biB.add(cB.slice(i, i + 2));
-  return Number((jaccard(tokA, tokB) * 0.55 + jaccard(biA, biB) * 0.45).toFixed(3));
 }
 
 function classifySimilarityRelation(

@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { DIAGRAM_REGISTRY } from '../components/diagrams/DiagramRenderer';
 import { validateMathSyntax } from '../components/math/mathParser';
+import { PACK_98 } from '../data/packs/pack-98';
 import { PACK_99 } from '../data/packs/pack-99';
 import { PACK_100 } from '../data/packs/pack-100';
+import {
+  buildWhatsAppRequestUrl,
+  FREE_QUESTIONS_PER_PACK,
+  isQuestionUnlocked,
+} from '../utils/accessControl';
 import {
   FOUNDATION_LESSONS,
   FOUNDATION_TRACKS,
@@ -21,8 +27,8 @@ function extractMathExpressions(text: string): string[] {
   return matches.map((m) => m.slice(2, -2));
 }
 
-describe('Mihwar Qudrat Platform - Packs 99 & 100 & Core Engines', () => {
-  const BUILTIN_PACKS = [PACK_99, PACK_100];
+describe('Mihwar Qudrat Platform - Packs 98, 99, 100 & Core Engines', () => {
+  const BUILTIN_PACKS = [PACK_98, PACK_99, PACK_100];
 
   it('contains exactly 48 verified questions numbered 1..48 in each registered pack', () => {
     for (const pack of BUILTIN_PACKS) {
@@ -94,10 +100,10 @@ describe('Mihwar Qudrat Platform - Packs 99 & 100 & Core Engines', () => {
     }
 
     const unified = buildUnifiedBank(BUILTIN_PACKS);
-    expect(unified.stats.totalPacks).toBe(2);
-    expect(unified.stats.totalPackSlots).toBe(96);
+    expect(unified.stats.totalPacks).toBe(3);
+    expect(unified.stats.totalPackSlots).toBe(144);
     expect(unified.stats.uniqueQuestions).toBeGreaterThan(0);
-    expect(unified.stats.uniqueQuestions).toBeLessThanOrEqual(96);
+    expect(unified.stats.uniqueQuestions).toBeLessThanOrEqual(144);
   });
 
   it('blocks duplicate incoming questions with origin tracking and detects changed-numbers similarity', () => {
@@ -221,8 +227,8 @@ describe('Mihwar Qudrat Platform - Packs 99 & 100 & Core Engines', () => {
     ).toBe(true);
   });
 
-  it('validates comprehensive Foundations curriculum math syntax and 100% coverage of Packs 99 & 100', () => {
-    const unified = buildUnifiedBank([PACK_99, PACK_100]);
+  it('validates comprehensive Foundations curriculum math syntax and 100% coverage of Packs 98, 99 & 100', () => {
+    const unified = buildUnifiedBank([PACK_98, PACK_99, PACK_100]);
     const coveredIds = new Set<string>();
 
     expect(FOUNDATION_LESSONS.length).toBeGreaterThanOrEqual(15);
@@ -266,5 +272,28 @@ describe('Mihwar Qudrat Platform - Packs 99 & 100 & Core Engines', () => {
         true
       );
     }
+  });
+
+  it('enforces first 10 free questions per pack gating and WhatsApp request URL', () => {
+    expect(FREE_QUESTIONS_PER_PACK).toBe(10);
+    const unified = buildUnifiedBank([PACK_98, PACK_99, PACK_100]);
+
+    for (const pack of unified.packs) {
+      pack.questionRefs.forEach((ref) => {
+        const q = unified.questionsById[ref.questionId];
+        const unlockedFree = isQuestionUnlocked(q, false, pack);
+        expect(unlockedFree).toBe(ref.slotNumber <= 10);
+        expect(isQuestionUnlocked(q, true, pack)).toBe(true);
+      });
+    }
+
+    const waUrl = buildWhatsAppRequestUrl({
+      contextLabel: 'نموذج ٩٨',
+      userEmail: 'student@example.com',
+      userUid: 'uid123',
+    });
+    expect(waUrl).toContain('https://wa.me/966545841974?text=');
+    expect(decodeURIComponent(waUrl)).toContain('نموذج ٩٨');
+    expect(decodeURIComponent(waUrl)).toContain('uid123');
   });
 });

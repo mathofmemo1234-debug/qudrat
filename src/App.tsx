@@ -5,14 +5,16 @@ import {
   REGISTERED_PACKS,
   saveCustomPacks,
 } from './data/registry';
-import { subscribeAuthState } from './firebase/authService';
+import { signOutUser, subscribeAuthState } from './firebase/authService';
 import { isFirebaseConfigured } from './firebase/config';
 import {
+  checkUserHasSubscription,
   checkUserIsAdmin,
   fetchCloudPacks,
   loadCloudUserProgress,
   saveCloudUserProgress,
 } from './firebase/firestoreService';
+import { StudentAuthModal } from './components/auth/StudentAuthModal';
 import { QuestionFocusSelection } from './types/foundations';
 import { MathFontId, Question, QuestionCategory, TestPack } from './types/qudrat';
 import { auditQuestionBank, buildUnifiedBank } from './utils/dedup';
@@ -48,6 +50,8 @@ export function App() {
   const [cloudSyncing, setCloudSyncing] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isSubscriber, setIsSubscriber] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
   const [localAdminUnlocked, setLocalAdminUnlocked] = useState<boolean>(() => {
     try {
       return sessionStorage.getItem(LOCAL_ADMIN_SESSION_KEY) === '1';
@@ -95,6 +99,7 @@ export function App() {
 
   const firebaseConfigured = isFirebaseConfigured();
   const effectiveIsAdmin = firebaseConfigured ? isAdmin : localAdminUnlocked;
+  const hasFullAccess = effectiveIsAdmin || isSubscriber;
 
   useEffect(() => {
     const onHashChange = () => {
@@ -162,8 +167,12 @@ export function App() {
     const unsub = subscribeAuthState(async (user) => {
       setCurrentUser(user);
       if (user) {
-        const admin = await checkUserIsAdmin(user.uid);
+        const [admin, subscribed] = await Promise.all([
+          checkUserIsAdmin(user.uid),
+          checkUserHasSubscription(user.uid),
+        ]);
         setIsAdmin(admin);
+        setIsSubscriber(subscribed);
         await refreshCloudData(admin);
         const progress = await loadCloudUserProgress(user.uid);
         if (progress) {
@@ -172,6 +181,7 @@ export function App() {
         }
       } else {
         setIsAdmin(false);
+        setIsSubscriber(false);
         await refreshCloudData(false);
       }
     });
@@ -364,6 +374,7 @@ export function App() {
       : activeTab;
 
   return (
+    <>
     <AppShell
       activeTab={safeTab}
       onSelectTab={handleSelectNavTab}
@@ -378,6 +389,12 @@ export function App() {
       onSelectPack={handleSelectPack}
       firebaseConnected={firebaseConfigured}
       isAdmin={effectiveIsAdmin}
+      hasFullAccess={hasFullAccess}
+      currentUser={currentUser}
+      onOpenAuth={() => setAuthModalOpen(true)}
+      onSignOut={() => {
+        signOutUser().catch(() => {});
+      }}
       onExitAdmin={handleExitAdmin}
     >
       {safeTab === 'dashboard' && (
@@ -406,6 +423,8 @@ export function App() {
           questions={unifiedBank.questions}
           initialLessonId={activeFoundationLessonId}
           completedLessonIds={completedFoundationIds}
+          hasFullAccess={hasFullAccess}
+          currentUser={currentUser}
           onToggleCompleteLesson={handleToggleFoundationComplete}
           onOpenQuestionFocus={handleOpenQuestionFocus}
           onStartFocusedQuiz={handleStartFocusedQuiz}
@@ -437,6 +456,9 @@ export function App() {
           }}
           bookmarks={bookmarks}
           isAdmin={effectiveIsAdmin}
+          hasFullAccess={hasFullAccess}
+          currentUser={currentUser}
+          onOpenAuth={() => setAuthModalOpen(true)}
           onToggleBookmark={handleToggleBookmark}
           onRecordAnswer={handleRecordAnswer}
         />
@@ -449,6 +471,9 @@ export function App() {
           onConsumeAutoStart={() => setAutoStartExam(false)}
           customSession={customExamSession}
           onConsumeCustomSession={() => setCustomExamSession(null)}
+          hasFullAccess={hasFullAccess}
+          currentUser={currentUser}
+          onOpenAuth={() => setAuthModalOpen(true)}
           onRecordAnswer={handleRecordAnswer}
         />
       )}
@@ -483,6 +508,8 @@ export function App() {
         />
       )}
     </AppShell>
+    <StudentAuthModal open={authModalOpen} onClose={() => setAuthModalOpen(false)} />
+    </>
   );
 }
 

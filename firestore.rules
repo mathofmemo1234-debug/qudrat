@@ -41,6 +41,15 @@ rules_version = '2';
 //   - solvedMap: map (required, max 7000 entries) - Map of questionId -> boolean
 //   - updatedAt: timestamp | string (optional, string max 64 chars) - Last sync time
 //
+// Collection: subscriptions
+// Document ID: {uid}
+// Fields:
+//   - active: bool (required) - Whether paid full-access subscription is active
+//   - email: string (optional, 0..256 chars) - Subscriber email reference
+//   - note: string (optional, 0..500 chars) - Admin activation note
+//   - activatedAt: timestamp | string (required, string max 64 chars) - Activation time
+//   - activatedBy: string (optional, 1..128 chars) - Admin UID who activated access
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -148,6 +157,22 @@ service cloud.firestore {
         isValidOptionalTimeValue(data, 'updatedAt');
     }
 
+    function isValidSubscriptionDoc(data) {
+      return hasRequiredFields(data, ['active', 'activatedAt']) &&
+        hasOnlyAllowedFields(data, [
+          'active',
+          'email',
+          'note',
+          'activatedAt',
+          'activatedBy'
+        ]) &&
+        data.active is bool &&
+        isValidOptionalString(data, 'email', 0, 256) &&
+        isValidOptionalString(data, 'note', 0, 500) &&
+        isValidTimeValue(data.activatedAt) &&
+        isValidOptionalString(data, 'activatedBy', 1, 128);
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -180,6 +205,14 @@ service cloud.firestore {
       allow list: if false;
       allow create, update: if isOwner(uid) && isValidUserDoc(request.resource.data);
       allow delete: if isOwner(uid);
+    }
+
+    // Paid student full-access subscriptions (admin-managed, owner-readable)
+    match /subscriptions/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidSubscriptionDoc(request.resource.data);
+      allow delete: if isAdmin();
     }
 
     // ===============================================================

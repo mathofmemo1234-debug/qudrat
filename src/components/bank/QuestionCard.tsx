@@ -25,6 +25,7 @@ import {
 import { toArabicDigits } from '../../utils/arabicNumbers';
 import { getQuestionFingerprint } from '../../utils/dedup';
 import { DiagramRenderer } from '../diagrams/DiagramRenderer';
+import { AutoFitLine } from '../math/AutoFitLine';
 import { RichArabicText } from '../math/RichArabicText';
 
 interface QuestionCardProps {
@@ -160,29 +161,41 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
       </div>
 
       {/* Main Prompt + Optional Diagram */}
-      <div className={`grid gap-5 ${question.diagramId ? 'lg:grid-cols-[1fr_minmax(260px,360px)] items-start' : ''}`}>
-        <div className="space-y-4">
-          <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-loose">
+      <div className={`grid gap-5 ${question.diagramId ? 'xl:grid-cols-[1fr_minmax(250px,320px)] items-start' : ''}`}>
+        <div className="space-y-4 min-w-0">
+          <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-loose min-w-0 overflow-hidden">
             <RichArabicText text={question.prompt} />
           </h3>
 
           {/* Comparison Cards if comparison question */}
           {question.comparisonValues && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-cyan-500/30 bg-cyan-500/5 p-3.5">
+              <div className="rounded-2xl border border-cyan-500/30 bg-cyan-500/5 p-3.5 min-w-0 overflow-hidden">
                 <div className="text-xs font-bold text-cyan-700 dark:text-cyan-300 mb-1.5">
                   القيمة الأولى
                 </div>
-                <div className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">
-                  <RichArabicText text={question.comparisonValues.first} />
+                <div className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed min-w-0">
+                  {question.comparisonValues.first.includes('[[') || question.comparisonValues.first.length <= 42 ? (
+                    <AutoFitLine minScale={0.58}>
+                      <RichArabicText text={question.comparisonValues.first} />
+                    </AutoFitLine>
+                  ) : (
+                    <RichArabicText text={question.comparisonValues.first} />
+                  )}
                 </div>
               </div>
-              <div className="rounded-2xl border border-indigo-500/30 bg-indigo-500/5 p-3.5">
+              <div className="rounded-2xl border border-indigo-500/30 bg-indigo-500/5 p-3.5 min-w-0 overflow-hidden">
                 <div className="text-xs font-bold text-indigo-700 dark:text-indigo-300 mb-1.5">
                   القيمة الثانية
                 </div>
-                <div className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">
-                  <RichArabicText text={question.comparisonValues.second} />
+                <div className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed min-w-0">
+                  {question.comparisonValues.second.includes('[[') || question.comparisonValues.second.length <= 42 ? (
+                    <AutoFitLine minScale={0.58}>
+                      <RichArabicText text={question.comparisonValues.second} />
+                    </AutoFitLine>
+                  ) : (
+                    <RichArabicText text={question.comparisonValues.second} />
+                  )}
                 </div>
               </div>
             </div>
@@ -221,17 +234,19 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
                   key={key}
                   type="button"
                   onClick={() => handleChoose(key)}
-                  className={`flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border text-right transition-all ${btnClass}`}
+                  className={`flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-2xl border text-right transition-all min-w-0 overflow-hidden ${btnClass}`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <span
-                      className={`w-8 h-8 rounded-full border flex items-center justify-center font-extrabold text-sm shrink-0 ${badgeClass}`}
+                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full border flex items-center justify-center font-extrabold text-sm shrink-0 ${badgeClass}`}
                     >
                       {key}
                     </span>
-                    <span className="text-base font-bold leading-relaxed break-words">
-                      <RichArabicText text={question.choices[key]} />
-                    </span>
+                    <div className="min-w-0 flex-1 text-base font-bold">
+                      <AutoFitLine minScale={0.56}>
+                        <RichArabicText text={question.choices[key]} />
+                      </AutoFitLine>
+                    </div>
                   </div>
 
                   {!examMode && isAnswered && isCorrect && (
@@ -248,7 +263,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
 
         {/* Diagram Panel */}
         {question.diagramId && (
-          <div className="w-full">
+          <div className="w-full min-w-0">
             <DiagramRenderer diagramId={question.diagramId} />
           </div>
         )}
