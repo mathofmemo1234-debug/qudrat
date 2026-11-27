@@ -1,7 +1,8 @@
 import { Question, TestPack } from '../types/qudrat';
+import { PACK_99 } from './packs/pack-99';
 import { PACK_100 } from './packs/pack-100';
 
-export const REGISTERED_PACKS: TestPack[] = [PACK_100];
+export const REGISTERED_PACKS: TestPack[] = [PACK_99, PACK_100];
 
 const CUSTOM_PACKS_KEY = 'qudrat_custom_packs_v1';
 

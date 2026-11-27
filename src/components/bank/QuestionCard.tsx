@@ -9,7 +9,9 @@ import {
   GitCompare,
   Layers,
   Lightbulb,
+  Target,
   XCircle,
+  Zap,
 } from 'lucide-react';
 import {
   CATEGORY_META,
@@ -331,6 +333,35 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
                   </li>
                 ))}
               </ol>
+
+              {question.fastSolve && (
+                <div className="mt-3 pt-3 border-t border-emerald-500/20 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-700 dark:text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 rounded-full">
+                      <Zap className="w-3.5 h-3.5" />
+                      لاحقة الحل السريع والذكي: {question.fastSolve.strategyName}
+                    </span>
+                    <span className="text-[11px] font-bold text-amber-700 dark:text-amber-300 bg-amber-500/10 px-2.5 py-0.5 rounded-full">
+                      الزمن المستهدف: ~{toArabicDigits(question.fastSolve.estimatedSeconds)} ثانية
+                    </span>
+                  </div>
+
+                  <div className="rounded-xl bg-amber-500/10 border border-amber-500/20 p-3 text-sm text-slate-800 dark:text-slate-100 leading-loose">
+                    <span className="font-extrabold text-amber-700 dark:text-amber-300 ml-1">
+                      كيف تحله بذكاء وسرعة:
+                    </span>
+                    <RichArabicText text={question.fastSolve.shortcut} />
+                  </div>
+
+                  <div className="rounded-xl bg-cyan-500/10 border border-cyan-500/20 p-3 text-sm text-slate-800 dark:text-slate-100 leading-loose">
+                    <span className="inline-flex items-center gap-1 font-extrabold text-cyan-700 dark:text-cyan-300 ml-1">
+                      <Target className="w-3.5 h-3.5" />
+                      تحليل الإجابة والبدائل:
+                    </span>
+                    <RichArabicText text={question.fastSolve.answerAnalysis} />
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>

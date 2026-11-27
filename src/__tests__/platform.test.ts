@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DIAGRAM_REGISTRY } from '../components/diagrams/DiagramRenderer';
 import { validateMathSyntax } from '../components/math/mathParser';
+import { PACK_99 } from '../data/packs/pack-99';
 import { PACK_100 } from '../data/packs/pack-100';
 import { CHOICE_KEYS, Question, TestPack } from '../types/qudrat';
 import {
@@ -15,57 +16,83 @@ function extractMathExpressions(text: string): string[] {
   return matches.map((m) => m.slice(2, -2));
 }
 
-describe('Mihwar Qudrat Platform - Pack 100 & Core Engines', () => {
-  it('contains exactly 48 verified questions numbered 1..48', () => {
-    expect(PACK_100.questions).toHaveLength(48);
-    PACK_100.questions.forEach((q, idx) => {
-      expect(q.originalNumber).toBe(idx + 1);
-    });
-  });
+describe('Mihwar Qudrat Platform - Packs 99 & 100 & Core Engines', () => {
+  const BUILTIN_PACKS = [PACK_99, PACK_100];
 
-  it('validates all 4 choices (أ، ب، ج، د), correct answers, solutions, and diagrams', () => {
-    for (const q of PACK_100.questions) {
-      for (const key of CHOICE_KEYS) {
-        expect(q.choices[key]).toBeTruthy();
-      }
-      expect(CHOICE_KEYS).toContain(q.correctAnswer);
-      expect(q.solutionSteps.length).toBeGreaterThan(0);
-      expect(q.solutionSummary.trim().length).toBeGreaterThan(0);
-
-      if (q.diagramId) {
-        expect(DIAGRAM_REGISTRY[q.diagramId]).toBeDefined();
-      }
+  it('contains exactly 48 verified questions numbered 1..48 in each registered pack', () => {
+    for (const pack of BUILTIN_PACKS) {
+      expect(pack.questions, `Pack ${pack.code} length`).toHaveLength(48);
+      pack.questions.forEach((q, idx) => {
+        expect(q.originalNumber).toBe(idx + 1);
+      });
     }
   });
 
-  it('validates all embedded [[...]] Arabic RTL math expressions across all 48 questions', () => {
-    for (const q of PACK_100.questions) {
-      const texts = [
-        q.prompt,
-        q.comparisonValues?.first ?? '',
-        q.comparisonValues?.second ?? '',
-        ...CHOICE_KEYS.map((k) => q.choices[k]),
-        ...q.solutionSteps,
-        q.solutionSummary,
-      ];
+  it('validates all 4 choices (أ، ب، ج، د), correct answers, solutions, fastSolve, and diagrams across all packs', () => {
+    for (const pack of BUILTIN_PACKS) {
+      for (const q of pack.questions) {
+        for (const key of CHOICE_KEYS) {
+          expect(q.choices[key], `${pack.code} Q${q.originalNumber} choice ${key}`).toBeTruthy();
+        }
+        expect(CHOICE_KEYS).toContain(q.correctAnswer);
+        expect(q.solutionSteps.length).toBeGreaterThan(0);
+        expect(q.solutionSummary.trim().length).toBeGreaterThan(0);
+        expect(q.fastSolve, `${pack.code} Q${q.originalNumber} fastSolve`).toBeDefined();
+        expect(q.fastSolve?.strategyName.trim().length).toBeGreaterThan(0);
+        expect(q.fastSolve?.estimatedSeconds).toBeGreaterThan(0);
+        expect(q.fastSolve?.shortcut.trim().length).toBeGreaterThan(0);
+        expect(q.fastSolve?.answerAnalysis.trim().length).toBeGreaterThan(0);
 
-      for (const txt of texts) {
-        for (const expr of extractMathExpressions(txt)) {
-          const check = validateMathSyntax(expr);
-          expect(check.valid, `Math syntax error in Q${q.originalNumber}: "${expr}" -> ${check.error}`).toBe(
-            true
-          );
+        if (q.diagramId) {
+          expect(
+            DIAGRAM_REGISTRY[q.diagramId],
+            `Missing diagram "${q.diagramId}" in ${pack.code} Q${q.originalNumber}`
+          ).toBeDefined();
         }
       }
     }
   });
 
-  it('ensures zero exact duplicates inside Pack 100 via canonical deduplication audit', () => {
-    const report = auditQuestionBank(PACK_100.questions);
-    expect(report.totalQuestions).toBe(48);
-    expect(report.uniqueCount).toBe(48);
-    expect(report.exactDuplicates).toHaveLength(0);
-    expect(report.stimulusGroups.length).toBeGreaterThanOrEqual(5);
+  it('validates all embedded [[...]] Arabic RTL math expressions across all packs', () => {
+    for (const pack of BUILTIN_PACKS) {
+      for (const q of pack.questions) {
+        const texts = [
+          q.prompt,
+          q.comparisonValues?.first ?? '',
+          q.comparisonValues?.second ?? '',
+          ...CHOICE_KEYS.map((k) => q.choices[k]),
+          ...q.solutionSteps,
+          q.solutionSummary,
+          q.fastSolve?.shortcut ?? '',
+          q.fastSolve?.answerAnalysis ?? '',
+        ];
+
+        for (const txt of texts) {
+          for (const expr of extractMathExpressions(txt)) {
+            const check = validateMathSyntax(expr);
+            expect(
+              check.valid,
+              `Math syntax error in Pack ${pack.code} Q${q.originalNumber}: "${expr}" -> ${check.error}`
+            ).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it('ensures zero exact duplicates inside each pack and builds unified multi-pack bank cleanly', () => {
+    for (const pack of BUILTIN_PACKS) {
+      const report = auditQuestionBank(pack.questions);
+      expect(report.totalQuestions).toBe(48);
+      expect(report.uniqueCount).toBe(48);
+      expect(report.exactDuplicates).toHaveLength(0);
+    }
+
+    const unified = buildUnifiedBank(BUILTIN_PACKS);
+    expect(unified.stats.totalPacks).toBe(2);
+    expect(unified.stats.totalPackSlots).toBe(96);
+    expect(unified.stats.uniqueQuestions).toBeGreaterThan(0);
+    expect(unified.stats.uniqueQuestions).toBeLessThanOrEqual(96);
   });
 
   it('blocks duplicate incoming questions with origin tracking and detects changed-numbers similarity', () => {

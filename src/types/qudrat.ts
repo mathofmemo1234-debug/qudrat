@@ -32,7 +32,23 @@ export type DiagramId =
   | 'q46_sports_pie'
   | 'q47_profit_pie'
   | 'q48_circle_chord'
+  | 'q99_01_seasons_pie'
+  | 'q99_14_stepped_perimeter'
+  | 'q99_18_rect_angle'
+  | 'q99_19_smoking_table'
+  | 'q99_20_coord_triangle'
+  | 'q99_37_rect_two_quarter_circles'
+  | 'q99_44_five_rectangles'
+  | 'q99_46_stacked_cubes'
+  | 'q99_48_cuboid'
   | (string & {});
+
+export interface FastSolveGuide {
+  strategyName: string;
+  estimatedSeconds: number;
+  shortcut: string;
+  answerAnalysis: string;
+}
 
 export interface Question {
   id: string;
@@ -54,6 +70,7 @@ export interface Question {
   correctAnswer: ChoiceKey;
   solutionSteps: string[];
   solutionSummary: string;
+  fastSolve?: FastSolveGuide;
   keywords: string[];
 }
 

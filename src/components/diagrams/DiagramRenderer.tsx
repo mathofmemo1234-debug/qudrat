@@ -10,6 +10,13 @@ import {
   Q41ShadedCircle,
   Q42InscribedCircle,
   Q48CircleChord,
+  Q99_14SteppedPerimeter,
+  Q99_18RectAngle,
+  Q99_20CoordTriangle,
+  Q99_37RectTwoQuarterCircles,
+  Q99_44FiveRectangles,
+  Q99_46StackedCubes,
+  Q99_48Cuboid,
 } from './GeometryDiagrams';
 import {
   Q02SavingsBar,
@@ -23,6 +30,8 @@ import {
   Q37WeatherPie,
   Q46SportsPie,
   Q47ProfitPie,
+  Q99_01SeasonsPie,
+  Q99_19SmokingTable,
 } from './ChartDiagrams';
 
 export interface DiagramEntry {
@@ -160,6 +169,69 @@ export const DIAGRAM_REGISTRY: Record<string, DiagramEntry> = {
     questionNumbers: [48],
     component: Q48CircleChord,
   },
+  q99_01_seasons_pie: {
+    id: 'q99_01_seasons_pie',
+    title: 'القطاعات الدائرية لفصول السنة',
+    kind: 'chart',
+    questionNumbers: [1],
+    component: Q99_01SeasonsPie,
+  },
+  q99_14_stepped_perimeter: {
+    id: 'q99_14_stepped_perimeter',
+    title: 'المضلع المدرج (١٢ سم × ٩ سم)',
+    kind: 'geometry',
+    questionNumbers: [14],
+    component: Q99_14SteppedPerimeter,
+  },
+  q99_18_rect_angle: {
+    id: 'q99_18_rect_angle',
+    title: 'زوايا داخل مستطيل (٧٠°، ٧٥°، س)',
+    kind: 'geometry',
+    questionNumbers: [18],
+    component: Q99_18RectAngle,
+  },
+  q99_19_smoking_table: {
+    id: 'q99_19_smoking_table',
+    title: 'جدول المقلعين عن التدخين الشهري',
+    kind: 'table',
+    questionNumbers: [19],
+    component: Q99_19SmokingTable,
+  },
+  q99_20_coord_triangle: {
+    id: 'q99_20_coord_triangle',
+    title: 'مثلث أ و ن على المحاور الإحداثية',
+    kind: 'geometry',
+    questionNumbers: [20],
+    component: Q99_20CoordTriangle,
+  },
+  q99_37_rect_two_quarter_circles: {
+    id: 'q99_37_rect_two_quarter_circles',
+    title: 'ربعا دائرتين متماسّين داخل مستطيل',
+    kind: 'geometry',
+    questionNumbers: [37],
+    component: Q99_37RectTwoQuarterCircles,
+  },
+  q99_44_five_rectangles: {
+    id: 'q99_44_five_rectangles',
+    title: 'شريط مقسّم إلى ٥ مستطيلات متجاورة',
+    kind: 'geometry',
+    questionNumbers: [44],
+    component: Q99_44FiveRectangles,
+  },
+  q99_46_stacked_cubes: {
+    id: 'q99_46_stacked_cubes',
+    title: 'مجسم مكعبات متراصّة في ٣ طبقات',
+    kind: 'geometry',
+    questionNumbers: [46],
+    component: Q99_46StackedCubes,
+  },
+  q99_48_cuboid: {
+    id: 'q99_48_cuboid',
+    title: 'متوازي مستطيلات أبعاده (س+٢ ، س ، ٣)',
+    kind: 'geometry',
+    questionNumbers: [48],
+    component: Q99_48Cuboid,
+  },
 };
 
 interface DiagramRendererProps {
@@ -213,8 +285,8 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
         }`}
       >
         <div className="w-full flex items-center justify-between gap-2 mb-2">
-          <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
-            رسم متجهي نقي • خالٍ من العلامات المائية
+          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+            {entry.title}
           </span>
           {showTools && (
             <div className="flex items-center gap-1">

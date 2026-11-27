@@ -35,8 +35,9 @@ export function App() {
     isAdminHash() ? 'admin' : 'dashboard'
   );
   const [adminRouteOpen, setAdminRouteOpen] = useState<boolean>(() => isAdminHash());
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light'>('light');
   const [mathFont, setMathFont] = useState<MathFontId>('amiri');
+  const [selectedPackId, setSelectedPackId] = useState<string>('all');
   const [customPacks, setCustomPacks] = useState<TestPack[]>(() =>
     loadCustomPacks().map((p) => ({ ...p, storageSource: 'local' }))
   );
@@ -230,8 +231,16 @@ export function App() {
     setActiveTab('dashboard');
   };
 
+  const handleSelectPack = (packId: string) => {
+    setSelectedPackId(packId);
+    setBankInitialCategory('all');
+    setActiveTab('bank');
+  };
+
   const safeTab: NavTab =
-    (activeTab === 'admin' || activeTab === 'dedup') && !effectiveIsAdmin && !adminRouteOpen
+    (activeTab === 'admin' || activeTab === 'dedup' || activeTab === 'studio') &&
+    !effectiveIsAdmin &&
+    !adminRouteOpen
       ? 'dashboard'
       : activeTab;
 
@@ -245,6 +254,9 @@ export function App() {
       onChangeMathFont={setMathFont}
       totalQuestions={unifiedBank.questions.length}
       totalPacks={unifiedBank.packs.length}
+      packs={unifiedBank.packs}
+      selectedPackId={selectedPackId}
+      onSelectPack={handleSelectPack}
       firebaseConnected={firebaseConfigured}
       isAdmin={effectiveIsAdmin}
       onExitAdmin={handleExitAdmin}
@@ -261,6 +273,7 @@ export function App() {
             setBankInitialCategory(cat);
             setActiveTab('bank');
           }}
+          onSelectPack={handleSelectPack}
           onStartFullExam={() => {
             setAutoStartExam(true);
             setActiveTab('exam');
@@ -270,10 +283,12 @@ export function App() {
 
       {safeTab === 'bank' && (
         <QuestionBankView
-          key={bankInitialCategory}
+          key={`${bankInitialCategory}-${selectedPackId}`}
           packs={unifiedBank.packs}
           questions={unifiedBank.questions}
           initialCategory={bankInitialCategory}
+          selectedPackId={selectedPackId}
+          onChangePack={setSelectedPackId}
           bookmarks={bookmarks}
           isAdmin={effectiveIsAdmin}
           onToggleBookmark={handleToggleBookmark}
@@ -290,7 +305,7 @@ export function App() {
         />
       )}
 
-      {safeTab === 'studio' && (
+      {safeTab === 'studio' && effectiveIsAdmin && (
         <MathAndVectorStudio mathFont={mathFont} onChangeMathFont={setMathFont} />
       )}
 

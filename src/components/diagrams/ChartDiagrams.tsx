@@ -492,3 +492,93 @@ export const Q47ProfitPie: React.FC = () => {
     </svg>
   );
 };
+
+export const Q99_01SeasonsPie: React.FC = () => {
+  // 80° Winter; remaining 280° split by 15 : 12 : 6 => Spring ~127.3°, Summer ~101.8°, Autumn ~50.9°
+  const sectors = [
+    { start: 0, end: 127.3, color: 'rgba(16,185,129,0.16)', title: 'الربيع', val: '١٥', rLabel: 54 },
+    { start: 127.3, end: 229.1, color: 'rgba(245,158,11,0.16)', title: 'الصيف', val: '١٢', rLabel: 54 },
+    { start: 229.1, end: 280, color: 'rgba(244,63,94,0.16)', title: 'الخريف', val: '٦', rLabel: 60 },
+    { start: 280, end: 360, color: 'rgba(6,182,212,0.16)', title: 'الشتاء', val: '٨٠°', rLabel: 56 },
+  ];
+
+  return (
+    <svg viewBox="0 0 240 225" className="w-full max-w-[240px] h-auto text-slate-800 dark:text-slate-100">
+      {sectors.map((s) => {
+        const mid = (s.start + s.end) / 2;
+        const [lx, ly] = polarToCartesian(120, 112, s.rLabel, mid);
+        return (
+          <g key={s.title}>
+            <path d={sectorPath(120, 112, 92, s.start, s.end)} fill={s.color} stroke="currentColor" strokeWidth="2.1" />
+            <text x={lx} y={ly - 5} textAnchor="middle" className="fill-current text-[12px] font-bold">
+              {s.title}
+            </text>
+            <text x={lx} y={ly + 11} textAnchor="middle" className="fill-current text-[12px] font-bold">
+              {s.val}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+};
+
+export const Q99_19SmokingTable: React.FC = () => {
+  const rows = [
+    { month: 'محرم', sessions: '١٢٠', registered: '١١٠', quitters: '٢٢٠', pct: '—' },
+    { month: 'صفر', sessions: '١٤', registered: '١٢٠', quitters: '١٢٥', pct: '—' },
+    { month: 'ربيع الأول', sessions: '١٧٥', registered: '١٣٠', quitters: '١٩٠', pct: '—' },
+    { month: 'ربيع الآخر', sessions: '١٧٦', registered: '١٣٧', quitters: '٧٥', pct: '—' },
+    { month: 'جمادى الأولى', sessions: '١٤٦', registered: '١٣٥', quitters: '١٢٥', pct: '٧٠٪' },
+    { month: 'جمادى الآخرة', sessions: '١٨٥', registered: '١٩٠', quitters: '١٦٠', pct: '٦٩٪' },
+    { month: 'رجب', sessions: '١٧٧', registered: '١٣٥', quitters: '٢٢٥', pct: '—' },
+    { month: 'شعبان', sessions: '١٢٥', registered: '٩٥', quitters: '٢٣٠', pct: '—' },
+    { month: 'رمضان', sessions: '١١٠', registered: '١٤', quitters: '٧٤', pct: '—' },
+    { month: 'شوال', sessions: '١٠٠', registered: '٢٨٠', quitters: 'س', pct: '٦٩٪', highlight: true },
+    { month: 'ذو القعدة', sessions: '١٧٠', registered: '١٤٠', quitters: '٢٢٠', pct: '—' },
+    { month: 'ذو الحجة', sessions: '١٨٠', registered: '١٥٠', quitters: '٢٠٠', pct: '—' },
+    { month: 'المجموع', sessions: '١٦٧٨', registered: '١٤٤٦', quitters: '٢٢٤٨', pct: '—', total: true },
+  ];
+
+  return (
+    <div className="w-full overflow-x-auto" dir="rtl">
+      <table className="w-full border-collapse text-center text-xs font-semibold text-slate-800 dark:text-slate-100">
+        <thead>
+          <tr className="bg-slate-200/80 dark:bg-slate-800">
+            <th className="border border-slate-300 dark:border-slate-600 px-2 py-1.5 font-bold">الشهر</th>
+            <th className="border border-slate-300 dark:border-slate-600 px-2 py-1.5 font-bold">الجلسات</th>
+            <th className="border border-slate-300 dark:border-slate-600 px-2 py-1.5 font-bold">المسجلين الجدد</th>
+            <th className="border border-slate-300 dark:border-slate-600 px-2 py-1.5 font-bold">المقلعين</th>
+            <th className="border border-slate-300 dark:border-slate-600 px-2 py-1.5 font-bold">نسبة المقلعين للمسجلين</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr
+              key={r.month}
+              className={
+                r.total
+                  ? 'bg-cyan-500/10 font-extrabold'
+                  : r.highlight
+                  ? 'bg-amber-500/10 font-bold'
+                  : 'odd:bg-white/60 even:bg-slate-50/70 dark:odd:bg-slate-900/40 dark:even:bg-slate-800/30'
+              }
+            >
+              <td className="border border-slate-300 dark:border-slate-600 px-2 py-1">{r.month}</td>
+              <td className="border border-slate-300 dark:border-slate-600 px-2 py-1">{r.sessions}</td>
+              <td className="border border-slate-300 dark:border-slate-600 px-2 py-1">{r.registered}</td>
+              <td
+                className={`border border-slate-300 dark:border-slate-600 px-2 py-1 ${
+                  r.highlight ? 'text-amber-700 dark:text-amber-300 font-extrabold' : ''
+                }`}
+              >
+                {r.quitters}
+              </td>
+              <td className="border border-slate-300 dark:border-slate-600 px-2 py-1">{r.pct}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+};

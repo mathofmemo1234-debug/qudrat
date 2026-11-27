@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Bookmark,
   CopyCheck,
@@ -24,6 +24,8 @@ interface QuestionBankViewProps {
   packs: NormalizedPackManifest[];
   questions: NormalizedQuestion[];
   initialCategory?: QuestionCategory | 'all';
+  selectedPackId?: string;
+  onChangePack?: (packId: string) => void;
   bookmarks: string[];
   isAdmin?: boolean;
   onToggleBookmark: (id: string) => void;
@@ -34,13 +36,15 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
   packs,
   questions,
   initialCategory = 'all',
+  selectedPackId,
+  onChangePack,
   bookmarks,
   isAdmin = false,
   onToggleBookmark,
   onRecordAnswer,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedPack, setSelectedPack] = useState<string>('all');
+  const [internalPack, setInternalPack] = useState<string>(selectedPackId ?? 'all');
   const [selectedCategory, setSelectedCategory] = useState<QuestionCategory | 'all'>(initialCategory);
   const [selectedDifficulty, setSelectedDifficulty] = useState<DifficultyLevel | 'all'>('all');
   const [visualOnly, setVisualOnly] = useState(false);
@@ -51,22 +55,41 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
   const [showAllSolutions, setShowAllSolutions] = useState(false);
   const [answers, setAnswers] = useState<Record<string, ChoiceKey>>({});
 
-  const packQuestionIds = useMemo(() => {
-    if (selectedPack === 'all') return null;
-    const found = packs.find((p) => p.id === selectedPack);
-    if (!found) return null;
-    return new Set(found.questionRefs.map((r) => r.questionId));
-  }, [packs, selectedPack]);
+  useEffect(() => {
+    if (selectedPackId !== undefined) {
+      setInternalPack(selectedPackId);
+    }
+  }, [selectedPackId]);
+
+  const selectedPack = selectedPackId !== undefined ? selectedPackId : internalPack;
+  const handlePackSelect = (nextPack: string) => {
+    setInternalPack(nextPack);
+    onChangePack?.(nextPack);
+  };
+
+  const activePackManifest = useMemo(
+    () => (selectedPack === 'all' ? null : packs.find((p) => p.id === selectedPack) ?? null),
+    [packs, selectedPack]
+  );
+
+  const packSlotOrder = useMemo(() => {
+    if (!activePackManifest) return null;
+    const map = new Map<string, number>();
+    for (const ref of activePackManifest.questionRefs) {
+      map.set(ref.questionId, ref.slotNumber);
+    }
+    return map;
+  }, [activePackManifest]);
 
   const filtered = useMemo(() => {
     const normQuery = normalizeArabic(searchQuery);
-    return questions.filter((q) => {
+    const list = questions.filter((q) => {
       if (focusedQuestionId) {
         const target = questions.find((item) => item.id === focusedQuestionId);
         const linkedIds = new Set(target?.similarLinks.map((l) => l.questionId) ?? []);
         if (q.id !== focusedQuestionId && !linkedIds.has(q.id)) return false;
       }
-      if (packQuestionIds && !packQuestionIds.has(q.id)) return false;
+      if (packSlotOrder && !packSlotOrder.has(q.id)) return false;
       if (selectedCategory !== 'all' && q.category !== selectedCategory) return false;
       if (selectedDifficulty !== 'all' && q.difficulty !== selectedDifficulty) return false;
       if (visualOnly && !q.diagramId) return false;
@@ -84,10 +107,17 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
       }
       return true;
     });
+
+    if (packSlotOrder) {
+      return [...list].sort(
+        (a, b) => (packSlotOrder.get(a.id) ?? 9999) - (packSlotOrder.get(b.id) ?? 9999)
+      );
+    }
+    return list;
   }, [
     questions,
     focusedQuestionId,
-    packQuestionIds,
+    packSlotOrder,
     searchQuery,
     selectedCategory,
     selectedDifficulty,
@@ -100,7 +130,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
 
   const resetFilters = () => {
     setSearchQuery('');
-    setSelectedPack('all');
+    handlePackSelect('all');
     setSelectedCategory('all');
     setSelectedDifficulty('all');
     setVisualOnly(false);
@@ -116,10 +146,14 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">
-            بنك الأسئلة الموحّد والمصنف
+            {activePackManifest
+              ? `نموذج ${toArabicDigits(activePackManifest.code)}`
+              : 'بنك الأسئلة الموحّد والمصنف'}
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            عرض {toArabicDigits(filtered.length)} سؤالاً فريداً من أصل {toArabicDigits(questions.length)} مع تتبع النموذج الأصلي والمسائل المتشابهة
+            {activePackManifest
+              ? `عرض ${toArabicDigits(filtered.length)} سؤالاً مرتبة حسب تسلسل النموذج مع الحلول النموذجية وطرق الحل السريع`
+              : `عرض ${toArabicDigits(filtered.length)} سؤالاً من أصل ${toArabicDigits(questions.length)} مع تتبع النماذج والمسائل المتشابهة`}
           </p>
         </div>
 
@@ -197,15 +231,17 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
             </span>
             <select
               value={selectedPack}
-              onChange={(e) => setSelectedPack(e.target.value)}
+              onChange={(e) => handlePackSelect(e.target.value)}
               className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs font-semibold"
             >
               <option value="all">كل النماذج ({toArabicDigits(packs.length)})</option>
-              {packs.map((p) => (
-                <option key={p.id} value={p.id}>
-                  نموذج {toArabicDigits(p.code)} ({toArabicDigits(p.stats.totalSlots)} سؤال)
-                </option>
-              ))}
+              {[...packs]
+                .sort((a, b) => Number(a.code) - Number(b.code))
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    نموذج {toArabicDigits(p.code)} ({toArabicDigits(p.stats.totalSlots)} سؤال)
+                  </option>
+                ))}
             </select>
 
             <button

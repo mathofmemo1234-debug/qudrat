@@ -1,9 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Atom,
   BookOpen,
+  ChevronDown,
+  ChevronLeft,
   Compass,
   Database,
+  FolderTree,
   LayoutDashboard,
   LogOut,
   Moon,
@@ -13,7 +16,7 @@ import {
   Timer,
   Type,
 } from 'lucide-react';
-import { MATH_FONTS, MathFontId } from '../../types/qudrat';
+import { MATH_FONTS, MathFontId, NormalizedPackManifest } from '../../types/qudrat';
 import { toArabicDigits } from '../../utils/arabicNumbers';
 
 export type NavTab = 'dashboard' | 'bank' | 'exam' | 'studio' | 'dedup' | 'admin';
@@ -27,6 +30,9 @@ interface AppShellProps {
   onChangeMathFont: (font: MathFontId) => void;
   totalQuestions: number;
   totalPacks: number;
+  packs: NormalizedPackManifest[];
+  selectedPackId: string;
+  onSelectPack: (packId: string) => void;
   firebaseConnected?: boolean;
   isAdmin?: boolean;
   onExitAdmin?: () => void;
@@ -40,9 +46,8 @@ const PUBLIC_NAV_ITEMS: Array<{
   icon: React.FC<{ className?: string }>;
 }> = [
   { id: 'dashboard', label: 'لوحة القيادة', sub: 'نظرة عامة ذكية', icon: LayoutDashboard },
-  { id: 'bank', label: 'بنك الأسئلة الموحّد', sub: 'المصدر والتشابه والحلول', icon: BookOpen },
-  { id: 'exam', label: 'محاكي اختبار قياس', sub: 'مؤقت وتحليل أداء', icon: Timer },
-  { id: 'studio', label: 'الرسومات والرياضيات', sub: 'مختبر RTL و SVG', icon: Compass },
+  { id: 'bank', label: 'بنك الأسئلة', sub: 'تصنيف ومراجعة شاملة', icon: BookOpen },
+  { id: 'exam', label: 'محاكي الاختبار', sub: 'تدريب مؤقّت وتحليل أداء', icon: Timer },
 ];
 
 const ADMIN_NAV_ITEMS: Array<{
@@ -51,6 +56,7 @@ const ADMIN_NAV_ITEMS: Array<{
   sub: string;
   icon: React.FC<{ className?: string }>;
 }> = [
+  { id: 'studio', label: 'الرسومات والرياضيات', sub: 'مختبر RTL و SVG', icon: Compass },
   { id: 'dedup', label: 'منع الازدواجية والتوسع', sub: 'فحص ودمج النماذج', icon: ShieldCheck },
   { id: 'admin', label: 'لوحة المدير والسحابة', sub: 'إدارة القاعدة والنشر', icon: Database },
 ];
@@ -64,12 +70,17 @@ export const AppShell: React.FC<AppShellProps> = ({
   onChangeMathFont,
   totalQuestions,
   totalPacks,
+  packs,
+  selectedPackId,
+  onSelectPack,
   firebaseConnected = false,
   isAdmin = false,
   onExitAdmin,
   children,
 }) => {
+  const [modelsTreeOpen, setModelsTreeOpen] = useState(true);
   const navItems = isAdmin ? [...PUBLIC_NAV_ITEMS, ...ADMIN_NAV_ITEMS] : PUBLIC_NAV_ITEMS;
+  const sortedPacks = [...packs].sort((a, b) => Number(a.code) - Number(b.code));
 
   return (
     <div
@@ -96,12 +107,9 @@ export const AppShell: React.FC<AppShellProps> = ({
                   <h1 className="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white">
                     مِحور القدرات
                   </h1>
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30">
-                    v٢.٠
-                  </span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  منصة القدرات المستقبلية
+                  منصة التدريب على القدرات العامة
                 </p>
               </div>
             </div>
@@ -125,11 +133,11 @@ export const AppShell: React.FC<AppShellProps> = ({
                 النماذج المتاحة
               </span>
               <span className="text-slate-600 dark:text-slate-300">
-                {toArabicDigits(totalPacks)} نموذج • توسع مفتوح
+                {toArabicDigits(totalPacks)} نموذج • {toArabicDigits(totalQuestions)} سؤالاً
               </span>
             </div>
             <div className="text-sm font-bold text-slate-900 dark:text-white">
-              {toArabicDigits(totalQuestions)} سؤالاً فريداً
+              {toArabicDigits(totalQuestions)} سؤالاً تدريبياً معتمداً
             </div>
 
             {isAdmin && (
@@ -190,6 +198,87 @@ export const AppShell: React.FC<AppShellProps> = ({
                 </button>
               );
             })}
+
+            {/* Expandable Models Tree ("النماذج" -> numbered models) */}
+            <div className="col-span-2 sm:col-span-3 lg:col-span-1 pt-1">
+              <button
+                type="button"
+                onClick={() => setModelsTreeOpen((prev) => !prev)}
+                className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl text-right border border-slate-200/70 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-cyan-500/15 text-cyan-600 dark:text-cyan-300">
+                    <FolderTree className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-bold text-slate-800 dark:text-slate-100">النماذج</span>
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">
+                        {toArabicDigits(sortedPacks.length)}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      تصفح حسب رقم النموذج
+                    </div>
+                  </div>
+                </div>
+                {modelsTreeOpen ? (
+                  <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+                ) : (
+                  <ChevronLeft className="w-4 h-4 text-slate-400 shrink-0" />
+                )}
+              </button>
+
+              {modelsTreeOpen && (
+                <div className="mt-1.5 mr-4 pr-3 border-r-2 border-slate-200 dark:border-slate-700/80 space-y-1">
+                  <button
+                    type="button"
+                    onClick={() => onSelectPack('all')}
+                    className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                      activeTab === 'bank' && selectedPackId === 'all'
+                        ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-200 border border-cyan-500/30'
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 border border-transparent'
+                    }`}
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-2.5 h-px bg-slate-300 dark:bg-slate-600 inline-block" />
+                      كل النماذج
+                    </span>
+                    <span className="text-[10px] text-slate-400">{toArabicDigits(totalQuestions)} سؤال</span>
+                  </button>
+
+                  {sortedPacks.map((p) => {
+                    const isPackActive = activeTab === 'bank' && selectedPackId === p.id;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => onSelectPack(p.id)}
+                        className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                          isPackActive
+                            ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-200 border border-cyan-500/30 shadow-xs'
+                            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 border border-transparent'
+                        }`}
+                      >
+                        <span className="flex items-center gap-1.5">
+                          <span className="w-2.5 h-px bg-slate-300 dark:bg-slate-600 inline-block" />
+                          نموذج {toArabicDigits(p.code)}
+                        </span>
+                        <span
+                          className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                            isPackActive
+                              ? 'bg-cyan-500 text-white'
+                              : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                          }`}
+                        >
+                          {toArabicDigits(p.stats.totalSlots)} سؤال
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </nav>
         </div>
 
