@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { User } from 'firebase/auth';
 import {
+  ArrowUp,
   Atom,
   BookOpen,
   Check,
@@ -100,7 +101,17 @@ export const AppShell: React.FC<AppShellProps> = ({
 }) => {
   const [modelsTreeOpen, setModelsTreeOpen] = useState(true);
   const [copiedUid, setCopiedUid] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
   const navItems = isAdmin ? [...PUBLIC_NAV_ITEMS, ...ADMIN_NAV_ITEMS] : PUBLIC_NAV_ITEMS;
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowScrollTop(window.scrollY > 280);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   const sortedPacks = [...packs].sort((a, b) => Number(a.code) - Number(b.code));
 
   const handleCopyUserUid = () => {
@@ -473,6 +484,19 @@ export const AppShell: React.FC<AppShellProps> = ({
 
         {children}
       </main>
+
+      {showScrollTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="العودة للبداية"
+          title="العودة لأعلى الصفحة"
+          className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-gradient-to-l from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white text-xs font-extrabold shadow-lg shadow-cyan-600/30 border border-white/20 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
+        >
+          <ArrowUp className="w-4 h-4" />
+          <span>العودة للبداية</span>
+        </button>
+      )}
     </div>
   );
 };

@@ -90,6 +90,8 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
       },
     ],
     linkedQuestionIds: [
+      'p97-q37',
+      'p97-q40',
       'p98-q06',
       'p98-q35',
       'p98-q36',
@@ -152,6 +154,15 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
       },
     ],
     linkedQuestionIds: [
+      'p97-q04',
+      'p97-q12',
+      'p97-q14',
+      'p97-q19',
+      'p97-q24',
+      'p97-q26',
+      'p97-q28',
+      'p97-q36',
+      'p97-q46',
       'p98-q04',
       'p98-q23',
       'p98-q38',
@@ -204,7 +215,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
           'لمقارنة أداء شخصين أو سعرين، نوحّد المقام (إما وحدة زمنية واحدة كساعة واحدة، أو نستخدم التدرج المنتظم بضرب النسبة إلى الضعف أو الثلاثة أمثال).',
       },
     ],
-    linkedQuestionIds: ['p98-q09', 'p98-q11', 'p98-q14', 'p98-q34', 'p99-q01', 'p99-q06', 'p99-q28', 'p100-q14'],
+    linkedQuestionIds: ['p97-q20', 'p97-q21', 'p97-q29', 'p97-q42', 'p97-q45', 'p98-q09', 'p98-q11', 'p98-q14', 'p98-q34', 'p99-q01', 'p99-q06', 'p99-q28', 'p100-q14', 'p100-q44'],
     autoMatch: {
       categories: ['arithmetic', 'comparisons', 'statistics'],
       keywords: ['نسبة', 'تناسب', 'معدل', 'تحويل', 'مئوية'],
@@ -334,8 +345,22 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
         explanation:
           'عند أخذ الجذر التربيعي لمتغير مربعه يساوي عدداً موجباً (دون تقييد أن المتغير موجب)، يجب أخذ القيمتين الموجبة والسالبة [[±]]. وإذا كان أحد الحدين مضاعفاً للآخر، فالقاسم المشترك الأكبر هو الأصغر.',
       },
+      {
+        title: 'شرط العدد النسبي (استبعاد أصفار المقام)',
+        formula: 'الكسر [[frac{أ}{ب}]] معرّف بشرط ألا يساوي المقام صفراً ([[ب = 0]] قيمة مرفوضة)',
+        explanation:
+          'القسمة على صفر غير معرّفة؛ لذلك عند السؤال عن القيمة التي لا يمكن أن يأخذها المجهول ليبقى الكسر عدداً نسبياً، نساوي المقام بالصفر ونحل المعادلة مباشرة.',
+        workedExample: {
+          problem: 'إذا كان [[frac{3}{4 - 2 س}]] عدداً نسبياً، ما القيمة الممنوعة لـ [[س]]؟',
+          solution: '[[4 - 2 س = 0 ← 2 س = 4 ← س = 2]].',
+        },
+      },
     ],
     linkedQuestionIds: [
+      'p97-q02',
+      'p97-q18',
+      'p97-q32',
+      'p97-q43',
       'p98-q12',
       'p98-q18',
       'p98-q30',
@@ -391,7 +416,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
           'إذا كانت الأسس مثل ٢٢ و٣٣ أو ٤٤ و٥٥، اقسم الأسين على القاسم المشترك الأكبر لهما (مثل ١١) لتصبح أرقاماً صغيرة يسهل حسابها.',
       },
     ],
-    linkedQuestionIds: ['p98-q01', 'p98-q10', 'p98-q19', 'p98-q46', 'p99-q15', 'p99-q33', 'p99-q35', 'p100-q22', 'p100-q33'],
+    linkedQuestionIds: ['p97-q08', 'p97-q12', 'p97-q24', 'p98-q01', 'p98-q10', 'p98-q19', 'p98-q46', 'p99-q15', 'p99-q33', 'p99-q35', 'p100-q22', 'p100-q33'],
     autoMatch: {
       categories: ['algebra', 'comparisons'],
       keywords: ['أسس', 'قوى', 'معادلة أسية'],
@@ -431,7 +456,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
           'يجب أن يكون عدد الخانات العشرية تحت الجذر التربيعي زوجياً ليخرج جذره بنصف عدد الخانات.',
       },
     ],
-    linkedQuestionIds: ['p98-q04', 'p98-q47', 'p98-q48', 'p99-q12', 'p99-q36', 'p99-q47', 'p100-q08', 'p100-q16', 'p100-q39'],
+    linkedQuestionIds: ['p97-q01', 'p97-q13', 'p97-q27', 'p97-q34', 'p98-q04', 'p98-q47', 'p98-q48', 'p99-q12', 'p99-q36', 'p99-q47', 'p100-q08', 'p100-q16', 'p100-q39'],
     autoMatch: {
       categories: ['algebra', 'comparisons'],
       keywords: ['جذر', 'جذور', 'أسس كسرية'],
@@ -467,7 +492,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
         quickTip: 'في المعادلات والمقارنات، تخلص من الحدود المتطابقة في الطرفين ثم قسّم أو بسّط لإيجاد قيمة المجهول أو إشارة الفرق.',
       },
     ],
-    linkedQuestionIds: ['p98-q02', 'p98-q03', 'p99-q30', 'p100-q11'],
+    linkedQuestionIds: ['p97-q33', 'p98-q02', 'p98-q03', 'p99-q30', 'p100-q11'],
     autoMatch: {
       categories: ['algebra', 'comparisons'],
       keywords: ['مربعين', 'متطابقة', 'عبارات جبرية'],
@@ -509,8 +534,18 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
         explanation:
           'يتحرك عقرب الساعات ٣٠° كل ساعة (ونصف درجة كل دقيقة)، بينما يتحرك عقرب الدقائق ٦° كل دقيقة. وإذا تأخرت الساعة أو تقدمت نحسب أولاً مقدار التأخير الكلي ونعدّله على الساعة.',
       },
+      {
+        title: 'مجموع زاويتين خارجتين في الشكل الرباعي ومحور التماثل',
+        formula: 'في الرباعي: [[س + ص]] (الخارجتان عند ضلع) تساوي مجموع الزاويتين الداخليتين المقابلتين',
+        explanation:
+          'لأن مجموع الزاويتين الداخليتين المجاورتين لهما يساوي [[deg{360}]] ناقص الداخليتين المقابلتين، فإن مجموع الخارجتين [[س + ص]] يساوي مجموع الداخليتين المقابلتين مباشرة. كما أن محور التماثل يطابق الزوايا على جانبيه.',
+        workedExample: {
+          problem: 'رباعي فيه زاويتان داخليتان [[deg{100}]] و [[deg{95}]] ، ما مجموع الخارجتين عند الضلع المقابل؟',
+          solution: '[[س + ص = 100 + 95 = deg{195}]].',
+        },
+      },
     ],
-    linkedQuestionIds: ['p98-q16', 'p98-q33', 'p99-q18', 'p100-q25', 'p100-q28', 'p100-q29', 'p100-q30', 'p100-q40'],
+    linkedQuestionIds: ['p97-q06', 'p97-q09', 'p97-q11', 'p97-q16', 'p97-q22', 'p97-q23', 'p97-q30', 'p97-q48', 'p98-q16', 'p98-q33', 'p99-q18', 'p100-q25', 'p100-q28', 'p100-q29', 'p100-q30', 'p100-q40'],
     autoMatch: {
       categories: ['geometry', 'comparisons'],
       keywords: ['زاوية', 'زوايا', 'خماسي', 'ساعة', 'عقرب', 'رباعي'],
@@ -545,7 +580,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
         },
       },
     ],
-    linkedQuestionIds: ['p98-q40', 'p99-q20', 'p99-q24', 'p100-q41', 'p100-q42', 'p100-q48'],
+    linkedQuestionIds: ['p97-q10', 'p97-q16', 'p97-q47', 'p98-q40', 'p99-q20', 'p99-q24', 'p100-q41', 'p100-q42', 'p100-q48'],
     autoMatch: {
       categories: ['geometry', 'comparisons'],
       keywords: ['مثلث', 'فيثاغورس', 'قائم', 'متطابق الأضلاع'],
@@ -585,7 +620,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
           'إذا قُسم شريط أفقي إلى ٥ أجزاء متجاورة، نرقمها من ١ إلى ٥ ثم نجمع الأرقام (١+٢+٣+٤+٥ = ١٥).',
       },
     ],
-    linkedQuestionIds: ['p98-q17', 'p98-q23', 'p98-q24', 'p99-q14', 'p99-q38', 'p99-q44', 'p100-q01', 'p100-q32', 'p100-q39'],
+    linkedQuestionIds: ['p97-q10', 'p97-q17', 'p97-q44', 'p98-q17', 'p98-q23', 'p98-q24', 'p99-q14', 'p99-q38', 'p99-q44', 'p100-q01', 'p100-q32', 'p100-q39'],
     autoMatch: {
       categories: ['geometry', 'comparisons'],
       keywords: ['مربع', 'مستطيل', 'مدرج', 'عد المستطيلات', 'متوازي أضلاع'],
@@ -622,8 +657,14 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
           solution: 'نصف القطر = ٢ ← الدائرة = [[4 ط]] ← المظلل = [[16 - 4 ط]].',
         },
       },
+      {
+        title: 'مثلث أنصاف الأقطار داخل الدائرة',
+        formula: 'أي مثلث رأسه مركز الدائرة [[م]] ورأساه الآخران على المحيط متطابق الضلعين ([[م أ = م د]])',
+        explanation:
+          'لأن أنصاف أقطار الدائرة الواحدة متساوية في الطول، فإن زاويتي القاعدة في المثلث [[أ د م]] متساويتان، وزاوية المركز = [[deg{180}]] − مجموع زاويتي القاعدة.',
+      },
     ],
-    linkedQuestionIds: ['p98-q27', 'p98-q43', 'p99-q37', 'p100-q41', 'p100-q42', 'p100-q48'],
+    linkedQuestionIds: ['p97-q17', 'p97-q31', 'p97-q44', 'p97-q47', 'p98-q27', 'p98-q43', 'p99-q37', 'p100-q41', 'p100-q42', 'p100-q48'],
     autoMatch: {
       categories: ['geometry'],
       keywords: ['دائرة', 'قطر', 'نصف قطر', 'مظلل', 'ربع دائرة'],
@@ -699,7 +740,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
           'في المتتابعات الحسابية المنتظمة (تزيد بمقدار ثابت)، يكون المتوسط الحسابي مساوياً تماماً للوسيط (الحد الأوسط).',
       },
     ],
-    linkedQuestionIds: ['p98-q07', 'p98-q20', 'p98-q45', 'p99-q08', 'p100-q18', 'p100-q20', 'p100-q25'],
+    linkedQuestionIds: ['p97-q15', 'p98-q07', 'p98-q20', 'p98-q45', 'p99-q08', 'p100-q18', 'p100-q20', 'p100-q25'],
     autoMatch: {
       categories: ['statistics'],
       keywords: ['متوسط', 'معدل', 'وسيط', 'منوال'],
@@ -735,6 +776,11 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
       },
     ],
     linkedQuestionIds: [
+      'p97-q05',
+      'p97-q07',
+      'p97-q15',
+      'p97-q25',
+      'p97-q45',
       'p98-q05',
       'p98-q13',
       'p98-q14',
@@ -796,7 +842,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
           'إذا كان احتمال عدم وقوع الحدث ٣٠٪، فإن احتمال وقوعه فوراً هو [[100% - 30% = 70%]].',
       },
     ],
-    linkedQuestionIds: ['p98-q20', 'p98-q21', 'p98-q28', 'p98-q29', 'p98-q42', 'p99-q19', 'p100-q13', 'p100-q14'],
+    linkedQuestionIds: ['p97-q20', 'p97-q21', 'p97-q41', 'p97-q42', 'p98-q20', 'p98-q21', 'p98-q28', 'p98-q29', 'p98-q42', 'p99-q19', 'p100-q13', 'p100-q14'],
     autoMatch: {
       categories: ['statistics'],
       keywords: ['جدول', 'جداول', 'شوال', 'فيتامين'],
@@ -834,8 +880,28 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
           'عند وجود متغيرات غير محددة (مثل س و ص أو أشكال هندسية بدون تقييد كافٍ)، جرّب قيمتين مختلفتين: إذا أعطت الأولى (أ) والثانية (ب) أو (ج) فالإجابة قطعاً (د). أما إذا ثبت نفس الترتيب لجميع الحالات الممكنة فنختار العلاقة الثابتة.',
         quickTip: 'قوى العدد السالب تتغير إشارتها حسب الزوجية والفردية للأس! انتبه لقوى الأعداد بين ٠ و ١ لأنها تصغر كلما كبر الأس.',
       },
+      {
+        title: 'أثر كلمة (موجبة) والقيمة المطلقة في المقارنات',
+        formula: 'دون «موجبة»: [[pow{ك}{2}]] و [[pow{م}{2}]] تعطي (د) ، ومع «موجبة»: [[ك > م ← pow{ك}{2} > pow{م}{2}]] ، ودائماً [[|-س| = |س|]]',
+        explanation:
+          'إذا قيل [[ك ، م]] أعداد صحيحة فقط و [[ك > م]] وطُلب مقارنة [[pow{ك}{2} + 7]] مع [[pow{م}{2} + 7]] فالإجابة (د) لأن السوالب (مثل [[-1 > -2]]) تقلب التربيع، أما مع قيد «موجبة» فالإجابة (أ). كذلك القيمة المطلقة تلغي السالب دائماً.',
+      },
     ],
     linkedQuestionIds: [
+      'p97-q03',
+      'p97-q04',
+      'p97-q23',
+      'p97-q26',
+      'p97-q27',
+      'p97-q28',
+      'p97-q31',
+      'p97-q33',
+      'p97-q34',
+      'p97-q35',
+      'p97-q38',
+      'p97-q39',
+      'p97-q46',
+      'p97-q47',
       'p98-q01',
       'p98-q08',
       'p98-q09',
@@ -861,6 +927,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
       'p100-q35',
       'p100-q39',
       'p100-q43',
+      'p100-q44',
     ],
     autoMatch: {
       categories: ['comparisons'],
@@ -899,7 +966,7 @@ export function resolveLessonQuestions(
 
     for (const q of allQuestions) {
       if (seen.has(q.id)) continue;
-      if (q.packId === 'pack-98' || q.packId === 'pack-99' || q.packId === 'pack-100') continue;
+      if (q.packId === 'pack-97' || q.packId === 'pack-98' || q.packId === 'pack-99' || q.packId === 'pack-100') continue;
       if (allowedCats.size > 0 && !allowedCats.has(q.category)) continue;
 
       const haystack = normalizeArabic(

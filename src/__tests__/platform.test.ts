@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { DIAGRAM_REGISTRY } from '../components/diagrams/DiagramRenderer';
 import { validateMathSyntax } from '../components/math/mathParser';
-import { PACK_98 } from '../data/packs/pack-98';
-import { PACK_99 } from '../data/packs/pack-99';
+import { PACK_97 } from '../data/packs/pack-97';
 import { PACK_100 } from '../data/packs/pack-100';
+import { REGISTERED_PACKS } from '../data/registry';
 import {
   buildWhatsAppRequestUrl,
   FREE_QUESTIONS_PER_PACK,
@@ -27,10 +27,12 @@ function extractMathExpressions(text: string): string[] {
   return matches.map((m) => m.slice(2, -2));
 }
 
-describe('Mihwar Qudrat Platform - Packs 98, 99, 100 & Core Engines', () => {
-  const BUILTIN_PACKS = [PACK_98, PACK_99, PACK_100];
+describe('Mihwar Qudrat Platform - Packs 97, 98, 99, 100 & Core Engines', () => {
+  const BUILTIN_PACKS = REGISTERED_PACKS;
 
   it('contains exactly 48 verified questions numbered 1..48 in each registered pack', () => {
+    expect(BUILTIN_PACKS).toHaveLength(4);
+    expect(BUILTIN_PACKS.map((p) => p.code)).toContain(PACK_97.code);
     for (const pack of BUILTIN_PACKS) {
       expect(pack.questions, `Pack ${pack.code} length`).toHaveLength(48);
       pack.questions.forEach((q, idx) => {
@@ -100,10 +102,10 @@ describe('Mihwar Qudrat Platform - Packs 98, 99, 100 & Core Engines', () => {
     }
 
     const unified = buildUnifiedBank(BUILTIN_PACKS);
-    expect(unified.stats.totalPacks).toBe(3);
-    expect(unified.stats.totalPackSlots).toBe(144);
+    expect(unified.stats.totalPacks).toBe(4);
+    expect(unified.stats.totalPackSlots).toBe(192);
     expect(unified.stats.uniqueQuestions).toBeGreaterThan(0);
-    expect(unified.stats.uniqueQuestions).toBeLessThanOrEqual(144);
+    expect(unified.stats.uniqueQuestions).toBeLessThanOrEqual(192);
   });
 
   it('blocks duplicate incoming questions with origin tracking and detects changed-numbers similarity', () => {
@@ -227,9 +229,17 @@ describe('Mihwar Qudrat Platform - Packs 98, 99, 100 & Core Engines', () => {
     ).toBe(true);
   });
 
-  it('validates comprehensive Foundations curriculum math syntax and 100% coverage of Packs 98, 99 & 100', () => {
-    const unified = buildUnifiedBank([PACK_98, PACK_99, PACK_100]);
+  it('validates comprehensive Foundations curriculum math syntax and 100% coverage of all registered packs', () => {
+    const unified = buildUnifiedBank(BUILTIN_PACKS);
     const coveredIds = new Set<string>();
+    const allKnownIds = new Set<string>();
+    for (const q of unified.questions) {
+      allKnownIds.add(q.id);
+      for (const ap of q.appearances) {
+        const prefix = ap.packId.replace(/^pack-/, 'p');
+        allKnownIds.add(`${prefix}-q${String(ap.originalNumber).padStart(2, '0')}`);
+      }
+    }
 
     expect(FOUNDATION_LESSONS.length).toBeGreaterThanOrEqual(15);
 
@@ -259,7 +269,7 @@ describe('Mihwar Qudrat Platform - Packs 98, 99, 100 & Core Engines', () => {
       }
 
       for (const qId of lesson.linkedQuestionIds) {
-        expect(unified.questionsById[qId], `Missing linked question "${qId}" in ${lesson.id}`).toBeDefined();
+        expect(allKnownIds.has(qId), `Missing linked question "${qId}" in ${lesson.id}`).toBe(true);
       }
 
       const resolved = resolveLessonQuestions(lesson, unified.questions);
@@ -276,7 +286,7 @@ describe('Mihwar Qudrat Platform - Packs 98, 99, 100 & Core Engines', () => {
 
   it('enforces first 10 free questions per pack gating and WhatsApp request URL', () => {
     expect(FREE_QUESTIONS_PER_PACK).toBe(10);
-    const unified = buildUnifiedBank([PACK_98, PACK_99, PACK_100]);
+    const unified = buildUnifiedBank(BUILTIN_PACKS);
 
     for (const pack of unified.packs) {
       pack.questionRefs.forEach((ref) => {

@@ -919,3 +919,307 @@ export const Q98_44DaysBar: React.FC = () => {
     </svg>
   );
 };
+
+export const Q97_05CarsSpeedBar: React.FC = () => {
+  const speeds = [
+    { speed: '٤٠', count: 21 },
+    { speed: '٥٠', count: 22 },
+    { speed: '٦٠', count: 19 },
+    { speed: '٧٠', count: 21 },
+    { speed: '٨٠', count: 20 },
+    { speed: '٩٠', count: 25 },
+    { speed: '١٠٠', count: 30 },
+    { speed: '١١٠', count: 32 },
+    { speed: '١٢٠', count: 40 },
+  ];
+  const base = 175;
+  const top = 30;
+  const scaleY = (base - top) / 45;
+  return (
+    <svg viewBox="0 0 380 212" className="w-full max-w-[360px] h-auto text-slate-800 dark:text-slate-100">
+      <text x="20" y="16" textAnchor="start" className="fill-current text-[11px] font-bold">
+        عدد السيارات
+      </text>
+      {[0, 5, 10, 15, 20, 25, 30, 35, 40, 45].map((v) => {
+        const y = base - v * scaleY;
+        return (
+          <g key={v}>
+            <line
+              x1="44"
+              y1={y}
+              x2="345"
+              y2={y}
+              stroke="currentColor"
+              strokeOpacity={v === 0 ? 0.65 : 0.16}
+              strokeWidth={v === 0 ? 1.6 : 1}
+            />
+            <text x="37" y={y + 3.5} textAnchor="end" className="fill-current text-[9.5px]">
+              {toArabicDigits(v)}
+            </text>
+          </g>
+        );
+      })}
+      <line x1="44" y1={top} x2="44" y2={base} stroke="currentColor" strokeOpacity="0.65" strokeWidth="1.6" />
+      {speeds.map((s, idx) => {
+        const x = 56 + idx * 31;
+        const h = s.count * scaleY;
+        return (
+          <g key={s.speed}>
+            <rect x={x} y={base - h} width="16" height={h} rx="2" fill="#2563eb" fillOpacity="0.88" />
+            <text x={x + 8} y={base - h - 5} textAnchor="middle" className="fill-current text-[9.5px] font-bold">
+              {toArabicDigits(s.count)}
+            </text>
+            <text x={x + 8} y={base + 15} textAnchor="middle" className="fill-current text-[9.5px] font-bold">
+              {s.speed}
+            </text>
+          </g>
+        );
+      })}
+      <text x="362" y={base + 16} textAnchor="middle" className="fill-current text-[10px] font-bold">
+        السرعة
+      </text>
+    </svg>
+  );
+};
+
+export const Q97_07MonthsVisitorsBar: React.FC = () => {
+  const months = [
+    { name: 'رجب', men: 400, women: 700, kids: 1100 },
+    { name: 'شعبان', men: 600, women: 800, kids: 800 },
+    { name: 'رمضان', men: 700, women: 600, kids: 1200 },
+    { name: 'شوال', men: 800, women: 500, kids: 1000 },
+    { name: 'ذو القعدة', men: 900, women: 700, kids: 800 },
+  ];
+  const base = 172;
+  const top = 24;
+  const scaleY = (base - top) / 1400;
+  return (
+    <svg viewBox="0 0 430 225" className="w-full max-w-[400px] h-auto text-slate-800 dark:text-slate-100">
+      {[0, 200, 400, 600, 800, 1000, 1200, 1400].map((v) => {
+        const y = base - v * scaleY;
+        return (
+          <g key={v}>
+            <line
+              x1="46"
+              y1={y}
+              x2="412"
+              y2={y}
+              stroke="currentColor"
+              strokeOpacity={v === 0 ? 0.65 : 0.16}
+              strokeWidth={v === 0 ? 1.6 : 1}
+            />
+            <text x="39" y={y + 3.5} textAnchor="end" className="fill-current text-[9.5px]">
+              {toArabicDigits(v)}
+            </text>
+          </g>
+        );
+      })}
+      <line x1="46" y1={top} x2="46" y2={base} stroke="currentColor" strokeOpacity="0.65" strokeWidth="1.6" />
+      {months.map((m, idx) => {
+        const gx = 62 + idx * 71;
+        const bars = [
+          { val: m.men, color: '#2563eb', offset: 0 },
+          { val: m.women, color: '#f97316', offset: 17 },
+          { val: m.kids, color: '#64748b', offset: 34 },
+        ];
+        return (
+          <g key={m.name}>
+            {bars.map((b, bi) => {
+              const h = b.val * scaleY;
+              const bx = gx + b.offset;
+              return (
+                <g key={bi}>
+                  <rect x={bx} y={base - h} width="13" height={h} rx="2" fill={b.color} fillOpacity="0.9" />
+                  <text x={bx + 6.5} y={base - h - 4} textAnchor="middle" className="fill-current text-[7.8px] font-bold">
+                    {toArabicDigits(b.val)}
+                  </text>
+                </g>
+              );
+            })}
+            <text x={gx + 23} y={base + 16} textAnchor="middle" className="fill-current text-[10px] font-bold">
+              {m.name}
+            </text>
+          </g>
+        );
+      })}
+      {/* Legend */}
+      <g transform="translate(155, 206)" className="fill-current text-[10px] font-bold">
+        <rect x="0" y="-8" width="9" height="9" rx="2" fill="#2563eb" />
+        <text x="14" y="0" textAnchor="start">رجال</text>
+        <rect x="52" y="-8" width="9" height="9" rx="2" fill="#f97316" />
+        <text x="66" y="0" textAnchor="start">نساء</text>
+        <rect x="104" y="-8" width="9" height="9" rx="2" fill="#64748b" />
+        <text x="118" y="0" textAnchor="start">أطفال</text>
+      </g>
+    </svg>
+  );
+};
+
+export const Q97_15FruitsSurveyBar: React.FC = () => {
+  const fruits = [
+    { name: 'فراولة', pct: 55 },
+    { name: 'برتقال', pct: 4 },
+    { name: 'مانجو', pct: 15 },
+    { name: 'تفاح', pct: 13 },
+    { name: 'عنب', pct: 7 },
+    { name: 'موز', pct: 6 },
+  ];
+  const base = 165;
+  const top = 28;
+  const scaleY = (base - top) / 60;
+  return (
+    <svg viewBox="0 0 360 202" className="w-full max-w-[340px] h-auto text-slate-800 dark:text-slate-100">
+      {[0, 15, 30, 45, 60].map((v) => {
+        const y = base - v * scaleY;
+        return (
+          <line
+            key={v}
+            x1="28"
+            y1={y}
+            x2="342"
+            y2={y}
+            stroke="currentColor"
+            strokeOpacity={v === 0 ? 0.65 : 0.14}
+            strokeWidth={v === 0 ? 1.6 : 1}
+          />
+        );
+      })}
+      <line x1="28" y1={top} x2="28" y2={base} stroke="currentColor" strokeOpacity="0.65" strokeWidth="1.6" />
+      {fruits.map((f, idx) => {
+        const x = 42 + idx * 50;
+        const h = f.pct * scaleY;
+        return (
+          <g key={f.name}>
+            <rect x={x} y={base - h} width="26" height={h} rx="3" fill="#2563eb" fillOpacity="0.88" />
+            <text x={x + 13} y={base - h - 5} textAnchor="middle" className="fill-current text-[10px] font-bold">
+              {toArabicDigits(f.pct)}٪
+            </text>
+            <text x={x + 13} y={base + 17} textAnchor="middle" className="fill-current text-[10px] font-bold">
+              {f.name}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+};
+
+export const Q97_20CamelsTable: React.FC = () => (
+  <div className="w-full max-w-sm overflow-x-auto">
+    <table className="w-full border-collapse text-center text-sm text-slate-800 dark:text-slate-100 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700">
+      <thead>
+        <tr className="bg-slate-100 dark:bg-slate-800 font-extrabold">
+          <th className="py-2 px-3 border border-slate-300 dark:border-slate-700">الدولة</th>
+          <th className="py-2 px-3 border border-slate-300 dark:border-slate-700">عدد الإبل بالملايين</th>
+        </tr>
+      </thead>
+      <tbody className="font-bold">
+        {[
+          { country: 'الصومال', count: '٧' },
+          { country: 'السودان', count: '٣٫٥' },
+          { country: 'الإمارات', count: '٠٫٥' },
+          { country: 'موريتانيا', count: '١٫٥' },
+        ].map((row) => (
+          <tr key={row.country} className="bg-white dark:bg-slate-900">
+            <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">{row.country}</td>
+            <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">{row.count}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+);
+
+export const Q97_25DevicesLine: React.FC = () => {
+  const phones = [1, 3, 2, 4, 5, 12, 9, 6, 5, 8];
+  const pcs = [1, 2, 5, 6, 4, 8, 10, 5, 4, 2];
+  const base = 175;
+  const top = 22;
+  const scaleY = (base - top) / 13;
+  const xFor = (idx: number) => 56 + idx * 31;
+  const yFor = (val: number) => base - val * scaleY;
+  const phonePts = phones.map((v, i) => `${xFor(i)},${yFor(v)}`).join(' ');
+  const pcPts = pcs.map((v, i) => `${xFor(i)},${yFor(v)}`).join(' ');
+
+  return (
+    <svg viewBox="0 0 390 222" className="w-full max-w-[370px] h-auto text-slate-800 dark:text-slate-100">
+      <text x="16" y="16" textAnchor="start" className="fill-current text-[10px] font-bold">
+        العدد
+      </text>
+      {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((v) => {
+        const y = yFor(v);
+        return (
+          <g key={v}>
+            <line
+              x1="40"
+              y1={y}
+              x2="352"
+              y2={y}
+              stroke="currentColor"
+              strokeOpacity={v === 0 ? 0.65 : 0.14}
+              strokeWidth={v === 0 ? 1.6 : 1}
+            />
+            <text x="34" y={y + 3} textAnchor="end" className="fill-current text-[8.5px]">
+              {toArabicDigits(v)}
+            </text>
+          </g>
+        );
+      })}
+      <line x1="40" y1={top} x2="40" y2={base} stroke="currentColor" strokeOpacity="0.65" strokeWidth="1.6" />
+      <polyline points={pcPts} fill="none" stroke="#16a34a" strokeWidth="2.2" />
+      <polyline points={phonePts} fill="none" stroke="#2563eb" strokeWidth="2.4" />
+      {pcs.map((v, i) => (
+        <circle key={`pc-${i}`} cx={xFor(i)} cy={yFor(v)} r="3.2" fill="#16a34a" />
+      ))}
+      {phones.map((v, i) => (
+        <circle key={`ph-${i}`} cx={xFor(i)} cy={yFor(v)} r="3.4" fill="#2563eb" />
+      ))}
+      {phones.map((_, i) => (
+        <text key={`yr-${i}`} x={xFor(i)} y={base + 15} textAnchor="middle" className="fill-current text-[9.5px] font-bold">
+          {toArabicDigits(i + 1)}
+        </text>
+      ))}
+      <text x="368" y={base + 15} textAnchor="middle" className="fill-current text-[10px] font-bold">
+        السنة
+      </text>
+      {/* Legend */}
+      <g transform="translate(120, 208)" className="fill-current text-[10px] font-bold">
+        <line x1="0" y1="-3" x2="16" y2="-3" stroke="#2563eb" strokeWidth="2.4" />
+        <circle cx="8" cy="-3" r="3" fill="#2563eb" />
+        <text x="22" y="0" textAnchor="start">جوالات</text>
+        <line x1="78" y1="-3" x2="94" y2="-3" stroke="#16a34a" strokeWidth="2.4" />
+        <circle cx="86" cy="-3" r="3" fill="#16a34a" />
+        <text x="100" y="0" textAnchor="start">أجهزة الكمبيوتر</text>
+      </g>
+    </svg>
+  );
+};
+
+export const Q97_41DonorsTable: React.FC = () => (
+  <div className="w-full max-w-md overflow-x-auto">
+    <table className="w-full border-collapse text-center text-sm text-slate-800 dark:text-slate-100 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700">
+      <thead>
+        <tr className="bg-slate-100 dark:bg-slate-800 font-extrabold">
+          <th className="py-2 px-3 border border-slate-300 dark:border-slate-700">المبلغ</th>
+          <th className="py-2 px-3 border border-slate-300 dark:border-slate-700">٦</th>
+          <th className="py-2 px-3 border border-slate-300 dark:border-slate-700">٧</th>
+          <th className="py-2 px-3 border border-slate-300 dark:border-slate-700">٨</th>
+          <th className="py-2 px-3 border border-slate-300 dark:border-slate-700">١٠</th>
+          <th className="py-2 px-3 border border-slate-300 dark:border-slate-700">المجموع</th>
+        </tr>
+      </thead>
+      <tbody className="font-bold">
+        <tr className="bg-white dark:bg-slate-900">
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60">
+            عدد المتبرعين
+          </td>
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">٩</td>
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">٦</td>
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">١٤</td>
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">٧</td>
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">٣٦</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+);

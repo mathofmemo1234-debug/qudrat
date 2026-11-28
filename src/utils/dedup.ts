@@ -240,6 +240,19 @@ function comparePackCode(a: TestPack, b: TestPack): number {
   return a.code.localeCompare(b.code);
 }
 
+function hasIdenticalChoiceSet(a: Question, b: Question): boolean {
+  const aChoices = CHOICE_KEYS.map((k) => canonicalMathString(a.choices[k] ?? '')).sort();
+  const bChoices = CHOICE_KEYS.map((k) => canonicalMathString(b.choices[k] ?? '')).sort();
+  return aChoices.every((v, idx) => v === bChoices[idx]);
+}
+
+function isNearExactDuplicate(a: Question, b: Question): boolean {
+  if (a.correctAnswer !== b.correctAnswer) return false;
+  if (!hasIdenticalChoiceSet(a, b)) return false;
+  if ((a.diagramId ?? '') !== (b.diagramId ?? '')) return false;
+  return computeQuestionSimilarity(a, b) >= 0.92;
+}
+
 /**
  * Builds the normalized single-source-of-truth bank across an open-ended number of test packs (130+ and beyond):
  * - Deduplicates identical/near-identical questions while recording origin + all appearances
@@ -274,7 +287,7 @@ export function buildUnifiedBank(rawPacks: TestPack[]): UnifiedBankState {
       if (!matchedId) {
         for (const existingId of orderedIds) {
           const existingQ = questionsById[existingId];
-          if (computeQuestionSimilarity(existingQ, q) >= 0.92) {
+          if (isNearExactDuplicate(existingQ, q)) {
             matchedId = existingId;
             break;
           }
@@ -415,7 +428,7 @@ export function auditQuestionBank(questions: Question[]): BankAuditReport {
     for (let j = 0; j < i; j++) {
       const prev = questions[j];
       const sim = computeQuestionSimilarity(prev, q);
-      if (sim >= 0.92) {
+      if (isNearExactDuplicate(prev, q)) {
         duplicateIds.add(q.id);
         exactDuplicates.push({
           primaryId: prev.id,
@@ -529,6 +542,7 @@ export function mergeIncomingPack(
     let highestSim = 0;
     let bestMatch: (Question | NormalizedQuestion) | null = null;
     for (const candidate of pool) {
+      if (!isNearExactDuplicate(candidate, item)) continue;
       const sim = computeQuestionSimilarity(candidate, item);
       if (sim > highestSim) {
         highestSim = sim;
@@ -536,7 +550,7 @@ export function mergeIncomingPack(
       }
     }
 
-    if (bestMatch && highestSim >= 0.92) {
+    if (bestMatch) {
       const origin = extractOrigin(bestMatch);
       blockedDuplicates.push({
         incoming: item,
