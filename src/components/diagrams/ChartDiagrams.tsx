@@ -1644,3 +1644,212 @@ export const Q95_42SectorThirdPie: React.FC = () => {
     </svg>
   );
 };
+
+export const Q94_03BloodDonorsBar: React.FC = () => {
+  const groups = [
+    { label: 'A', pos: 18, neg: 7 },
+    { label: 'B', pos: 22, neg: 11 },
+    { label: 'AB', pos: 24, neg: 48 },
+    { label: 'O', pos: 17, neg: 7 },
+  ];
+  const chartLeft = 42;
+  const chartBottom = 186;
+  const chartTop = 26;
+  const yFor = (v: number) => chartBottom - (v / 50) * (chartBottom - chartTop);
+
+  return (
+    <svg viewBox="0 0 360 220" className="w-full max-w-[360px] h-auto text-slate-800 dark:text-slate-100">
+      {[0, 10, 20, 30, 40, 50].map((v) => {
+        const y = yFor(v);
+        return (
+          <g key={v}>
+            <line
+              x1={chartLeft}
+              y1={y}
+              x2="292"
+              y2={y}
+              stroke="currentColor"
+              strokeOpacity={v === 0 ? 0.65 : 0.16}
+              strokeWidth={v === 0 ? 1.8 : 1}
+            />
+            <text x="34" y={y + 4} textAnchor="end" className="fill-current text-[10px] font-bold">
+              {toArabicDigits(v)}
+            </text>
+          </g>
+        );
+      })}
+      <line x1={chartLeft} y1={chartTop} x2={chartLeft} y2={chartBottom} stroke="currentColor" strokeOpacity="0.65" strokeWidth="1.8" />
+      {groups.map((g, i) => {
+        const gx = 60 + i * 58;
+        const py = yFor(g.pos);
+        const ny = yFor(g.neg);
+        return (
+          <g key={g.label}>
+            <rect x={gx} y={py} width="16" height={chartBottom - py} rx="2" fill="#2563eb" />
+            <text x={gx + 8} y={py - 4} textAnchor="middle" className="fill-current text-[9.5px] font-extrabold">
+              {toArabicDigits(g.pos)}
+            </text>
+            <rect x={gx + 19} y={ny} width="16" height={chartBottom - ny} rx="2" fill="#ea580c" />
+            <text x={gx + 27} y={ny - 4} textAnchor="middle" className="fill-current text-[9.5px] font-extrabold">
+              {toArabicDigits(g.neg)}
+            </text>
+            <text x={gx + 17.5} y={chartBottom + 16} textAnchor="middle" className="fill-current text-[11px] font-bold">
+              {g.label}
+            </text>
+          </g>
+        );
+      })}
+      {/* Legend */}
+      <rect x="304" y="88" width="9" height="9" rx="1.5" fill="#2563eb" />
+      <text x="318" y="96" className="fill-current text-[10.5px] font-bold">الموجب</text>
+      <rect x="304" y="108" width="9" height="9" rx="1.5" fill="#ea580c" />
+      <text x="318" y="116" className="fill-current text-[10.5px] font-bold">السالب</text>
+    </svg>
+  );
+};
+
+export const Q94_13EmployeeSalariesTable: React.FC = () => {
+  const rows = [
+    { cat: '(أ)', count: 3, salary: 8000 },
+    { cat: '(ب)', count: 2, salary: 6000 },
+    { cat: '(ج)', count: 5, salary: 5000 },
+    { cat: '(د)', count: 4, salary: 6500 },
+    { cat: '(هـ)', count: 3, salary: 7000 },
+    { cat: '(و)', count: 2, salary: 4000 },
+    { cat: '(ز)', count: 1, salary: 13000 },
+  ];
+  return (
+    <div className="w-full max-w-sm overflow-x-auto">
+      <table className="w-full border-collapse text-center text-xs sm:text-sm text-slate-800 dark:text-slate-100 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700">
+        <thead>
+          <tr className="bg-slate-100 dark:bg-slate-800 font-extrabold">
+            <th className="py-1.5 px-3 border border-slate-300 dark:border-slate-700">الفئة</th>
+            <th className="py-1.5 px-3 border border-slate-300 dark:border-slate-700">عدد الموظفين</th>
+            <th className="py-1.5 px-3 border border-slate-300 dark:border-slate-700">الراتب</th>
+          </tr>
+        </thead>
+        <tbody className="font-bold">
+          {rows.map((r, idx) => (
+            <tr key={r.cat} className={idx % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-slate-50/60 dark:bg-slate-900/60'}>
+              <td className="py-1.5 px-3 border border-slate-300 dark:border-slate-700">{r.cat}</td>
+              <td className="py-1.5 px-3 border border-slate-300 dark:border-slate-700">{toArabicDigits(r.count)}</td>
+              <td className="py-1.5 px-3 border border-slate-300 dark:border-slate-700">{toArabicDigits(r.salary)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
+export const Q94_24CollegeStudentsPie: React.FC = () => (
+  <svg viewBox="0 0 220 220" className="w-full max-w-[220px] h-auto text-slate-800 dark:text-slate-100">
+    <circle cx="110" cy="100" r="76" fill="rgba(6,182,212,0.05)" stroke="currentColor" strokeWidth="2.4" />
+    {/* Horizontal diameter */}
+    <line x1="34" y1="100" x2="186" y2="100" stroke="currentColor" strokeWidth="2.1" />
+    {/* Two crossed diameters */}
+    <line x1="56.3" y1="46.3" x2="163.7" y2="153.7" stroke="currentColor" strokeWidth="2.1" />
+    <line x1="163.7" y1="46.3" x2="56.3" y2="153.7" stroke="currentColor" strokeWidth="2.1" />
+    <g className="fill-current text-[13px] font-bold" textAnchor="middle">
+      <text x="110" y="62">الكلية</text>
+      <text x="72" y="92">٧٠°</text>
+      <text x="148" y="92">٦٠°</text>
+      <text x="110" y="202" className="text-[11px] font-semibold">الرسم ليس على القياس</text>
+    </g>
+  </svg>
+);
+
+export const Q94_33CumulativeGradesTable: React.FC = () => (
+  <div className="w-full max-w-md overflow-x-auto">
+    <table className="w-full border-collapse text-center text-xs sm:text-sm text-slate-800 dark:text-slate-100 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700">
+      <thead>
+        <tr className="bg-sky-600 text-white font-extrabold">
+          <th className="py-2 px-2.5 border border-sky-500">الدرجات</th>
+          <th className="py-2 px-2.5 border border-sky-500">أقل من ٢٠</th>
+          <th className="py-2 px-2.5 border border-sky-500">أقل من ٣٠</th>
+          <th className="py-2 px-2.5 border border-sky-500">أقل من ٤٠</th>
+          <th className="py-2 px-2.5 border border-sky-500">أقل من ٥٠</th>
+        </tr>
+      </thead>
+      <tbody className="font-bold">
+        <tr className="bg-sky-50/70 dark:bg-slate-900">
+          <td className="py-2 px-2.5 border border-slate-300 dark:border-slate-700 font-extrabold">عدد الطلاب</td>
+          <td className="py-2 px-2.5 border border-slate-300 dark:border-slate-700">١٨</td>
+          <td className="py-2 px-2.5 border border-slate-300 dark:border-slate-700">٤٥</td>
+          <td className="py-2 px-2.5 border border-slate-300 dark:border-slate-700">٦٨</td>
+          <td className="py-2 px-2.5 border border-slate-300 dark:border-slate-700">٩٠</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+);
+
+export const Q94_36CountriesTable: React.FC = () => {
+  const rows = [
+    { country: 'السودان', val: '٣٫٥' },
+    { country: 'الصومال', val: '٧' },
+    { country: 'العراق', val: '١٫٥' },
+    { country: 'السعودية', val: '٢٫٤٥' },
+    { country: 'المغرب', val: '٠٫٥' },
+  ];
+  return (
+    <div className="w-full max-w-xs overflow-x-auto">
+      <table className="w-full border-collapse text-center text-sm text-slate-800 dark:text-slate-100 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700">
+        <thead>
+          <tr className="bg-slate-100 dark:bg-slate-800 font-extrabold">
+            <th className="py-2 px-3 border border-slate-300 dark:border-slate-700">الدولة</th>
+            <th className="py-2 px-3 border border-slate-300 dark:border-slate-700">العدد</th>
+          </tr>
+        </thead>
+        <tbody className="font-bold">
+          {rows.map((r, idx) => (
+            <tr key={r.country} className={idx % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-slate-50/60 dark:bg-slate-900/60'}>
+              <td className="py-1.5 px-3 border border-slate-300 dark:border-slate-700">{r.country}</td>
+              <td className="py-1.5 px-3 border border-slate-300 dark:border-slate-700">{r.val}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
+export const Q94_41StudentsStagesPie: React.FC = () => {
+  // 35% رياض أطفال (0..126), 27% ابتدائي (126..223.2), 24% متوسط (223.2..309.6), 9% ثانوي (309.6..342), 5% جامعي (342..360)
+  const sectors = [
+    { start: 0, end: 126, color: '#3b82f6', label: 'رياض أطفال', pct: '٣٥٪', rLabel: 94 },
+    { start: 126, end: 223.2, color: '#f97316', label: 'ابتدائي', pct: '٢٧٪', rLabel: 94 },
+    { start: 223.2, end: 309.6, color: '#94a3b8', label: 'متوسط', pct: '٢٤٪', rLabel: 94 },
+    { start: 309.6, end: 342, color: '#facc15', label: 'ثانوي', pct: '٩٪', rLabel: 92 },
+    { start: 342, end: 360, color: '#38bdf8', label: 'جامعي', pct: '٥٪', rLabel: 92 },
+  ];
+
+  return (
+    <svg viewBox="0 0 330 225" className="w-full max-w-[330px] h-auto text-slate-800 dark:text-slate-100">
+      {sectors.map((s) => {
+        const mid = (s.start + s.end) / 2;
+        const [lx, ly] = polarToCartesian(110, 112, s.rLabel, mid);
+        return (
+          <g key={s.label}>
+            <path d={sectorPath(110, 112, 74, s.start, s.end)} fill={s.color} stroke="white" strokeWidth="1.4" />
+            <text x={lx} y={ly + 4} textAnchor="middle" className="fill-current text-[11px] font-extrabold">
+              {s.pct}
+            </text>
+          </g>
+        );
+      })}
+      {/* Legend on the right */}
+      {sectors.map((s, idx) => {
+        const y = 66 + idx * 24;
+        return (
+          <g key={`leg-${s.label}`}>
+            <rect x="234" y={y} width="10" height="10" rx="2" fill={s.color} />
+            <text x="250" y={y + 9} className="fill-current text-[11.5px] font-bold">
+              {s.label}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+};

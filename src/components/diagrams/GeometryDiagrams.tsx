@@ -1428,3 +1428,278 @@ export const Q95_48HexagonCircleSquare: React.FC = () => {
     </svg>
   );
 };
+
+export const Q94_06TwoPetalsRect: React.FC = () => (
+  <svg viewBox="0 0 280 155" className="w-full max-w-[270px] h-auto text-slate-800 dark:text-slate-100">
+    <defs>
+      <pattern id="q94-06-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(14)">
+        <line x1="0" y1="0" x2="0" y2="7" stroke="#dc2626" strokeWidth="1.6" strokeOpacity="0.72" />
+      </pattern>
+    </defs>
+    {/* Left petal */}
+    <path
+      d="M 28 26 A 100 100 0 0 1 128 126 A 100 100 0 0 1 28 26 Z"
+      fill="url(#q94-06-hatch)"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinejoin="round"
+    />
+    {/* Right petal */}
+    <path
+      d="M 128 126 A 100 100 0 0 1 228 26 A 100 100 0 0 1 128 126 Z"
+      fill="url(#q94-06-hatch)"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinejoin="round"
+    />
+    {/* Outer rectangle */}
+    <rect x="28" y="26" width="200" height="100" fill="none" stroke="currentColor" strokeWidth="2.5" />
+    <text x="252" y="80" textAnchor="middle" className="fill-current text-[13px] font-bold">
+      ٥ سم
+    </text>
+  </svg>
+);
+
+export const Q94_12CircleThreeQuartersShaded: React.FC = () => (
+  <svg viewBox="0 0 220 200" className="w-full max-w-[215px] h-auto text-slate-800 dark:text-slate-100">
+    {/* Shaded 270 deg sector (leaving top-right 90 deg unshaded) */}
+    <path
+      d="M 110 100 L 182 100 A 72 72 0 1 1 110 28 Z"
+      fill="#dc2626"
+      fillOpacity="0.88"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinejoin="round"
+    />
+    {/* Full circle outline */}
+    <circle cx="110" cy="100" r="72" fill="none" stroke="currentColor" strokeWidth="2.4" />
+    {/* Right-angle mark inside unshaded quadrant */}
+    <polyline points="110,84 126,84 126,100" fill="none" stroke="currentColor" strokeWidth="1.9" />
+  </svg>
+);
+
+export const Q94_16SquareShadedQuad: React.FC = () => (
+  <svg viewBox="0 0 230 195" className="w-full max-w-[220px] h-auto text-slate-800 dark:text-slate-100">
+    <rect x="54" y="34" width="120" height="120" fill="none" stroke="currentColor" strokeWidth="2.5" />
+    {/* Shaded red quad: top-left (54,34) -> top-mid (114,34) -> bottom-right (174,154) -> left-mid (54,94) */}
+    <polygon
+      points="54,34 114,34 174,154 54,94"
+      fill="#dc2626"
+      fillOpacity="0.86"
+      stroke="currentColor"
+      strokeWidth="2.3"
+      strokeLinejoin="round"
+    />
+    <g className="fill-current text-[13px] font-bold" textAnchor="middle">
+      <text x="84" y="24">١</text>
+      <text x="144" y="24">١</text>
+      <text x="41" y="68">١</text>
+      <text x="41" y="128">١</text>
+      <text x="114" y="176">٢</text>
+      <text x="188" y="98">٢</text>
+    </g>
+  </svg>
+);
+
+export const Q94_17TopViewCubes: React.FC = () => {
+  const cube = (ox: number, oy: number) => {
+    const w = 24;
+    const h = 24;
+    const dx = 12;
+    const dy = -10;
+    return (
+      <g key={`${ox}-${oy}`}>
+        {/* Top face */}
+        <polygon
+          points={`${ox},${oy} ${ox + dx},${oy + dy} ${ox + w + dx},${oy + dy} ${ox + w},${oy}`}
+          fill="rgba(226,232,240,0.9)"
+          stroke="#0f172a"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
+        {/* Right face */}
+        <polygon
+          points={`${ox + w},${oy} ${ox + w + dx},${oy + dy} ${ox + w + dx},${oy + h + dy} ${ox + w},${oy + h}`}
+          fill="rgba(148,163,184,0.65)"
+          stroke="#0f172a"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
+        {/* Front face */}
+        <rect
+          x={ox}
+          y={oy}
+          width={w}
+          height={h}
+          fill="rgba(248,250,252,0.95)"
+          stroke="#0f172a"
+          strokeWidth="1.8"
+        />
+      </g>
+    );
+  };
+
+  const renderGrid = (ox: number, oy: number, cells: Array<[number, number]>, label: string) => {
+    const s = 14;
+    return (
+      <g key={label}>
+        <text x={ox + 21} y={oy - 6} textAnchor="middle" className="fill-current text-[11px] font-extrabold">
+          ({label})
+        </text>
+        {cells.map(([r, c]) => (
+          <rect
+            key={`${r}-${c}`}
+            x={ox + c * s}
+            y={oy + r * s}
+            width={s}
+            height={s}
+            fill="rgba(248,250,252,0.9)"
+            stroke="#0f172a"
+            strokeWidth="1.7"
+          />
+        ))}
+      </g>
+    );
+  };
+
+  return (
+    <svg viewBox="0 0 320 185" className="w-full max-w-[320px] h-auto text-slate-800 dark:text-slate-100">
+      {/* 3D L-shaped 5 cubes (back-to-front painter order) */}
+      {cube(126, 28)}
+      {cube(150, 28)}
+      {cube(174, 28)}
+      {cube(114, 38)}
+      {cube(102, 48)}
+      {/* Divider */}
+      <line x1="20" y1="92" x2="300" y2="92" stroke="currentColor" strokeOpacity="0.18" strokeWidth="1.2" />
+      {/* 4 top-view choices in RTL order: أ (rightmost), ب, ج, د (leftmost) */}
+      {renderGrid(248, 114, [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1]], 'أ')}
+      {renderGrid(174, 114, [[0, 0], [0, 1], [0, 2], [1, 0]], 'ب')}
+      {renderGrid(100, 114, [[0, 0], [0, 1], [0, 2], [1, 0], [2, 0]], 'ج')}
+      {renderGrid(26, 114, [[0, 2], [1, 2], [2, 0], [2, 1], [2, 2]], 'د')}
+    </svg>
+  );
+};
+
+export const Q94_37RightTriangleDoubleSum: React.FC = () => (
+  <svg viewBox="0 0 245 185" className="w-full max-w-[235px] h-auto text-slate-800 dark:text-slate-100">
+    <polygon
+      points="48,30 48,154 204,154"
+      fill="rgba(6,182,212,0.06)"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinejoin="round"
+    />
+    <rect x="48" y="140" width="14" height="14" fill="currentColor" />
+    <g className="fill-current text-[14px] font-bold" textAnchor="middle">
+      <text x="64" y="65">ص</text>
+      <text x="168" y="146">س</text>
+    </g>
+  </svg>
+);
+
+export const Q94_44TwoPathsRightTriangle: React.FC = () => (
+  <svg viewBox="0 0 250 195" className="w-full max-w-[245px] h-auto text-slate-800 dark:text-slate-100">
+    <polygon
+      points="56,30 56,140 198,140"
+      fill="rgba(6,182,212,0.05)"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinejoin="round"
+    />
+    <polyline points="56,126 70,126 70,140" fill="none" stroke="currentColor" strokeWidth="1.9" />
+    {/* Midpoint tick mark at ج=(127, 140) */}
+    <line x1="127" y1="132" x2="127" y2="148" stroke="currentColor" strokeWidth="2.2" />
+    {/* Leftward arrow (الأول) */}
+    <line x1="120" y1="166" x2="58" y2="166" stroke="currentColor" strokeWidth="1.8" />
+    <polygon points="54,166 63,161 63,171" fill="currentColor" />
+    {/* Rightward arrow (الثاني) */}
+    <line x1="134" y1="166" x2="196" y2="166" stroke="currentColor" strokeWidth="1.8" />
+    <polygon points="200,166 191,161 191,171" fill="currentColor" />
+    <g className="fill-current text-[12px] font-bold" textAnchor="middle">
+      <text x="56" y="21">أ</text>
+      <text x="42" y="144">ب</text>
+      <text x="127" y="160">ج</text>
+      <text x="208" y="144">د</text>
+      <text x="38" y="90">٦</text>
+      <text x="138" y="80">١٠</text>
+      <text x="89" y="184">الأول</text>
+      <text x="165" y="184">الثاني</text>
+    </g>
+  </svg>
+);
+
+export const Q94_45ShadedGridChoices: React.FC = () => {
+  const renderChoiceGrid = (ox: number, oy: number, label: string, shaded: Array<[number, number]>) => {
+    const shadedSet = new Set(shaded.map(([r, c]) => `${r}-${c}`));
+    const s = 18;
+    return (
+      <g key={label}>
+        <text x={ox + 110} y={oy + 23} textAnchor="middle" className="fill-current text-[13px] font-extrabold">
+          ({label})
+        </text>
+        {[0, 1].map((r) =>
+          [0, 1, 2, 3, 4].map((c) => (
+            <rect
+              key={`${r}-${c}`}
+              x={ox + c * s}
+              y={oy + r * s}
+              width={s}
+              height={s}
+              fill={shadedSet.has(`${r}-${c}`) ? '#dc2626' : 'rgba(255,255,255,0.9)'}
+              stroke="#0f172a"
+              strokeWidth="1.8"
+            />
+          ))
+        )}
+      </g>
+    );
+  };
+
+  return (
+    <svg viewBox="0 0 320 132" className="w-full max-w-[320px] h-auto text-slate-800 dark:text-slate-100">
+      {/* Top row: أ on right, ب on left */}
+      {renderChoiceGrid(176, 16, 'أ', [[0, 4], [1, 0]])}
+      {renderChoiceGrid(18, 16, 'ب', [[0, 2], [0, 4], [1, 1]])}
+      {/* Bottom row: ج on right, د on left */}
+      {renderChoiceGrid(176, 74, 'ج', [[0, 1], [0, 4], [1, 0], [1, 3]])}
+      {renderChoiceGrid(18, 74, 'د', [[0, 0], [1, 0], [0, 3], [1, 3], [0, 4], [1, 4]])}
+    </svg>
+  );
+};
+
+export const Q94_46SquareTriangleAngle: React.FC = () => (
+  <svg viewBox="0 0 230 195" className="w-full max-w-[220px] h-auto text-slate-800 dark:text-slate-100">
+    <rect x="45" y="28" width="140" height="140" fill="rgba(6,182,212,0.05)" stroke="currentColor" strokeWidth="2.5" />
+    {/* Triangle inside square from (45, 78) to (185, 28) and (185, 168) */}
+    <polyline points="185,28 45,78 185,168" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinejoin="round" />
+    <g className="fill-current text-[13px] font-bold" textAnchor="middle">
+      <text x="134" y="43">٢٠°</text>
+      <text x="168" y="138">٦٠°</text>
+      <text x="72" y="83">س</text>
+    </g>
+  </svg>
+);
+
+export const Q94_47ParallelogramAltitudesAngle: React.FC = () => (
+  <svg viewBox="0 0 245 185" className="w-full max-w-[235px] h-auto text-slate-800 dark:text-slate-100">
+    {/* Parallelogram slanted right: TL=(66,32), TR=(206,32), BR=(176,152), BL=(36,152) */}
+    <polygon
+      points="66,32 206,32 176,152 36,152"
+      fill="rgba(6,182,212,0.05)"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinejoin="round"
+    />
+    {/* Vertical altitude from TL (66,32) to bottom (66,152) */}
+    <line x1="66" y1="32" x2="66" y2="152" stroke="currentColor" strokeWidth="2.2" />
+    <rect x="55" y="141" width="11" height="11" fill="currentColor" />
+    {/* Altitude from TL (66,32) perpendicular to right edge at (197.8, 64.9) */}
+    <line x1="66" y1="32" x2="197.8" y2="64.9" stroke="currentColor" strokeWidth="2.2" />
+    <polygon points="197.8,64.9 188,62.5 190.5,52.7 200.2,55.1" fill="currentColor" />
+    <g className="fill-current text-[13px] font-bold" textAnchor="middle">
+      <text x="80" y="54">س</text>
+      <text x="184" y="48">٧٠°</text>
+    </g>
+  </svg>
+);

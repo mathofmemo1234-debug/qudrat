@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DIAGRAM_REGISTRY } from '../components/diagrams/DiagramRenderer';
 import { MathNode, parseMathExpression, validateMathSyntax } from '../components/math/mathParser';
+import { PACK_94 } from '../data/packs/pack-94';
 import { PACK_95 } from '../data/packs/pack-95';
 import { PACK_96 } from '../data/packs/pack-96';
 import { PACK_97 } from '../data/packs/pack-97';
@@ -50,11 +51,12 @@ function collectLeafTokens(nodes: MathNode[]): string[] {
   return out;
 }
 
-describe('Mihwar Qudrat Platform - Packs 95, 96, 97, 98, 99, 100 & Core Engines', () => {
+describe('Mihwar Qudrat Platform - Packs 94, 95, 96, 97, 98, 99, 100 & Core Engines', () => {
   const BUILTIN_PACKS = REGISTERED_PACKS;
 
   it('contains exactly 48 verified questions numbered 1..48 in each registered pack', () => {
-    expect(BUILTIN_PACKS).toHaveLength(6);
+    expect(BUILTIN_PACKS).toHaveLength(7);
+    expect(BUILTIN_PACKS.map((p) => p.code)).toContain(PACK_94.code);
     expect(BUILTIN_PACKS.map((p) => p.code)).toContain(PACK_95.code);
     expect(BUILTIN_PACKS.map((p) => p.code)).toContain(PACK_96.code);
     expect(BUILTIN_PACKS.map((p) => p.code)).toContain(PACK_97.code);
@@ -127,10 +129,10 @@ describe('Mihwar Qudrat Platform - Packs 95, 96, 97, 98, 99, 100 & Core Engines'
     }
 
     const unified = buildUnifiedBank(BUILTIN_PACKS);
-    expect(unified.stats.totalPacks).toBe(6);
-    expect(unified.stats.totalPackSlots).toBe(288);
+    expect(unified.stats.totalPacks).toBe(7);
+    expect(unified.stats.totalPackSlots).toBe(336);
     expect(unified.stats.uniqueQuestions).toBeGreaterThan(0);
-    expect(unified.stats.uniqueQuestions).toBeLessThanOrEqual(288);
+    expect(unified.stats.uniqueQuestions).toBeLessThanOrEqual(336);
   });
 
   it('blocks duplicate incoming questions with origin tracking and detects changed-numbers similarity', () => {
