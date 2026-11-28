@@ -10,7 +10,7 @@ export type MathNode =
   | { type: 'bar'; content: MathNode[] }
   | { type: 'deg'; content: MathNode[] };
 
-const OPERATORS = new Set(['+', '-', '−', '×', '÷', '=', '≈', '<', '>', '≤', '≥', '%', '،', ':', '°']);
+const OPERATORS = new Set(['+', '-', '−', '×', '÷', '=', '≈', '<', '>', '≤', '≥', '%', '،', ':', '°', '⊠']);
 
 interface ParserState {
   src: string;

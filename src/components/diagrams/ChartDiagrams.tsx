@@ -1528,3 +1528,119 @@ export const Q96_29FuelPricesTable: React.FC = () => (
     </table>
   </div>
 );
+
+export const Q95_08WalkingMinutesTable: React.FC = () => (
+  <div className="w-full max-w-sm overflow-x-auto">
+    <table className="w-full border-collapse text-center text-sm text-slate-800 dark:text-slate-100 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700">
+      <thead>
+        <tr className="bg-slate-100 dark:bg-slate-800 font-extrabold">
+          <th className="py-2 px-3 border border-slate-300 dark:border-slate-700">الفئة العمرية</th>
+          <th className="py-2 px-3 border border-slate-300 dark:border-slate-700">الزمن بالدقائق</th>
+        </tr>
+      </thead>
+      <tbody className="font-bold">
+        <tr className="bg-white dark:bg-slate-900">
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">٤٥</td>
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">١٩٠</td>
+        </tr>
+        <tr className="bg-slate-50/60 dark:bg-slate-900/60">
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">٥٥</td>
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">٦٠</td>
+        </tr>
+        <tr className="bg-white dark:bg-slate-900">
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">٦٥</td>
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">٧٣</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+);
+
+export const Q95_29StudentGradesBar: React.FC = () => {
+  const bars = [
+    { label: 'عربي', val: 6 },
+    { label: 'علوم', val: 8 },
+    { label: 'إنجليزي', val: 15 },
+    { label: 'رياضيات', val: 12 },
+    { label: 'دراسات', val: 7 },
+  ];
+  const chartLeft = 42;
+  const chartBottom = 185;
+  const chartTop = 32;
+  const maxVal = 16;
+  const yFor = (v: number) => chartBottom - (v / maxVal) * (chartBottom - chartTop);
+
+  return (
+    <svg viewBox="0 0 360 220" className="w-full max-w-[360px] h-auto text-slate-800 dark:text-slate-100">
+      <text x="42" y="18" textAnchor="middle" className="fill-current text-[11px] font-extrabold">
+        الدرجة
+      </text>
+      {[0, 4, 8, 12, 16].map((v) => {
+        const y = yFor(v);
+        return (
+          <g key={v}>
+            <line
+              x1={chartLeft}
+              y1={y}
+              x2="318"
+              y2={y}
+              stroke="currentColor"
+              strokeOpacity={v === 0 ? 0.65 : 0.16}
+              strokeWidth={v === 0 ? 1.8 : 1}
+            />
+            <text x="34" y={y + 4} textAnchor="end" className="fill-current text-[10px] font-bold">
+              {toArabicDigits(v)}
+            </text>
+          </g>
+        );
+      })}
+      <line x1={chartLeft} y1={chartTop} x2={chartLeft} y2={chartBottom} stroke="currentColor" strokeOpacity="0.65" strokeWidth="1.8" />
+      {bars.map((b, i) => {
+        const x = 60 + i * 52;
+        const y = yFor(b.val);
+        const h = chartBottom - y;
+        return (
+          <g key={b.label}>
+            <rect x={x} y={y} width="26" height={h} rx="2.5" fill="#2563eb" fillOpacity="0.88" />
+            <text x={x + 13} y={y - 5} textAnchor="middle" className="fill-current text-[11px] font-extrabold">
+              {toArabicDigits(b.val)}
+            </text>
+            <text x={x + 13} y={chartBottom + 17} textAnchor="middle" className="fill-current text-[11px] font-bold">
+              {b.label}
+            </text>
+          </g>
+        );
+      })}
+      <text x="336" y={chartBottom + 4} textAnchor="middle" className="fill-current text-[11px] font-extrabold">
+        المادة
+      </text>
+    </svg>
+  );
+};
+
+export const Q95_42SectorThirdPie: React.FC = () => {
+  const sectors = [
+    { start: 18, end: 54, color: 'rgba(6,182,212,0.14)', label: 'س', rLabel: 54 },
+    { start: 54, end: 168, color: 'rgba(139,92,246,0.14)', label: 'ص', rLabel: 50 },
+    { start: 168, end: 198, color: 'rgba(16,185,129,0.14)', label: 'ك', rLabel: 54 },
+    { start: 198, end: 378, color: 'rgba(245,158,11,0.12)', label: 'ي', rLabel: 48 },
+  ];
+
+  return (
+    <svg viewBox="0 0 220 220" className="w-full max-w-[220px] h-auto text-slate-800 dark:text-slate-100">
+      {sectors.map((s) => {
+        const mid = (s.start + s.end) / 2;
+        const [lx, ly] = polarToCartesian(110, 110, s.rLabel, mid);
+        return (
+          <g key={s.label}>
+            <path d={sectorPath(110, 110, 88, s.start, s.end)} fill={s.color} stroke="currentColor" strokeWidth="2.2" />
+            <text x={lx} y={ly + 5} textAnchor="middle" className="fill-current text-[15px] font-extrabold">
+              {s.label}
+            </text>
+          </g>
+        );
+      })}
+      <circle cx="110" cy="110" r="3.4" fill="currentColor" />
+    </svg>
+  );
+};

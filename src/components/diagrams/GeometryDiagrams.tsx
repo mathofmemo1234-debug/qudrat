@@ -1144,3 +1144,287 @@ export const Q96_48ParallelAnglesSum: React.FC = () => (
     </g>
   </svg>
 );
+
+export const Q95_03CoordRectangle: React.FC = () => (
+  <svg viewBox="0 0 280 205" className="w-full max-w-[270px] h-auto text-slate-800 dark:text-slate-100">
+    {/* Y axis with top and bottom arrows */}
+    <line x1="56" y1="18" x2="56" y2="188" stroke="currentColor" strokeWidth="2.1" />
+    <polygon points="56,12 51,22 61,22" fill="currentColor" />
+    <polygon points="56,194 51,184 61,184" fill="currentColor" />
+    {/* X axis with left and right arrows */}
+    <line x1="20" y1="164" x2="260" y2="164" stroke="currentColor" strokeWidth="2.1" />
+    <polygon points="14,164 24,159 24,169" fill="currentColor" />
+    <polygon points="266,164 256,159 256,169" fill="currentColor" />
+    {/* Rectangle أ ب ج د resting on X axis */}
+    <rect
+      x="92"
+      y="74"
+      width="128"
+      height="90"
+      fill="rgba(6,182,212,0.06)"
+      stroke="currentColor"
+      strokeWidth="2.3"
+      strokeLinejoin="round"
+    />
+    {/* Diagonals */}
+    <line x1="92" y1="74" x2="220" y2="164" stroke="currentColor" strokeWidth="2" />
+    <line x1="92" y1="164" x2="220" y2="74" stroke="currentColor" strokeWidth="2" />
+    <circle cx="156" cy="119" r="3" fill="currentColor" />
+    <g className="fill-current text-[13px] font-bold" textAnchor="middle">
+      <text x="92" y="64">د</text>
+      <text x="220" y="64">أ</text>
+      <text x="92" y="182">ج</text>
+      <text x="220" y="182">ب</text>
+      <text x="156" y="102">(٥ ، ٣)</text>
+    </g>
+  </svg>
+);
+
+export const Q95_10ParallelIsoscelesBowtie: React.FC = () => (
+  <svg viewBox="0 0 260 195" className="w-full max-w-[250px] h-auto text-slate-800 dark:text-slate-100">
+    {/* Left vertical segment */}
+    <line x1="48" y1="28" x2="48" y2="166" stroke="currentColor" strokeWidth="2.4" />
+    <polyline points="43,104 48,95 53,104" fill="none" stroke="currentColor" strokeWidth="2" />
+    {/* Right parallel vertical segment */}
+    <line x1="208" y1="58" x2="208" y2="136" stroke="currentColor" strokeWidth="2.4" />
+    <polyline points="203,104 208,95 213,104" fill="none" stroke="currentColor" strokeWidth="2" />
+    {/* Crossing lines intersecting at (150.9, 97) */}
+    <line x1="48" y1="28" x2="208" y2="136" stroke="currentColor" strokeWidth="2.3" />
+    <line x1="48" y1="166" x2="208" y2="58" stroke="currentColor" strokeWidth="2.3" />
+    {/* Double tick marks on both legs of right isosceles triangle */}
+    <line x1="175" y1="72" x2="181" y2="83" stroke="currentColor" strokeWidth="1.9" />
+    <line x1="181" y1="68" x2="187" y2="79" stroke="currentColor" strokeWidth="1.9" />
+    <line x1="175" y1="122" x2="181" y2="111" stroke="currentColor" strokeWidth="1.9" />
+    <line x1="181" y1="126" x2="187" y2="115" stroke="currentColor" strokeWidth="1.9" />
+    <g className="fill-current text-[13px] font-bold" textAnchor="middle">
+      <text x="64" y="68">س</text>
+      <text x="148" y="80">١٠٠°</text>
+    </g>
+  </svg>
+);
+
+export const Q95_11CircleRightTriangleShaded: React.FC = () => (
+  <svg viewBox="0 0 240 190" className="w-full max-w-[235px] h-auto text-slate-800 dark:text-slate-100">
+    <defs>
+      <mask id="q95-11-outside-circle">
+        <rect x="0" y="0" width="240" height="190" fill="white" />
+        <circle cx="116" cy="84" r="56" fill="black" />
+      </mask>
+    </defs>
+    {/* Shaded triangle corners outside the circle */}
+    <polygon
+      points="116,84 32,154 176,156"
+      fill="rgba(2,132,199,0.85)"
+      mask="url(#q95-11-outside-circle)"
+    />
+    {/* Circle */}
+    <circle cx="116" cy="84" r="56" fill="none" stroke="currentColor" strokeWidth="2.4" />
+    {/* Right triangle with 90 deg at center (116, 84) */}
+    <polygon
+      points="116,84 32,154 176,156"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.3"
+      strokeLinejoin="round"
+    />
+    {/* Filled right-angle square at center */}
+    <polygon points="116,84 106,92.3 114.3,102.3 124.3,94" fill="currentColor" />
+  </svg>
+);
+
+export const Q95_13RectTwoRightTriangles: React.FC = () => (
+  <svg viewBox="0 0 250 205" className="w-full max-w-[245px] h-auto text-slate-800 dark:text-slate-100">
+    {/* Rectangle د أ ب ج: د=(116, 78), أ=(190, 78), ب=(190, 174), ج=(116, 174) */}
+    <rect
+      x="116"
+      y="78"
+      width="74"
+      height="96"
+      fill="rgba(6,182,212,0.06)"
+      stroke="currentColor"
+      strokeWidth="2.3"
+      strokeLinejoin="round"
+    />
+    {/* Top right triangle above د أ */}
+    <polyline
+      points="116,78 116,18 190,78"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.3"
+      strokeLinejoin="round"
+    />
+    <polyline points="116,66 128,66 128,78" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    {/* Left right triangle sharing د ج */}
+    <polyline
+      points="116,78 42,174 116,174"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.3"
+      strokeLinejoin="round"
+    />
+    {/* Equal tick marks on د أ and left triangle base */}
+    <line x1="153" y1="71" x2="153" y2="85" stroke="currentColor" strokeWidth="2" />
+    <line x1="79" y1="167" x2="79" y2="181" stroke="currentColor" strokeWidth="2" />
+    <g className="fill-current text-[12px] font-bold" textAnchor="middle">
+      <text x="129" y="45">٣٠°</text>
+      <text x="167" y="42">٦ سم</text>
+      <text x="64" y="122">٥ سم</text>
+      <text x="106" y="76">د</text>
+      <text x="200" y="76">أ</text>
+      <text x="198" y="191">ب</text>
+      <text x="116" y="191">ج</text>
+    </g>
+  </svg>
+);
+
+export const Q95_20IsoscelesSplitAngle: React.FC = () => (
+  <svg viewBox="0 0 265 180" className="w-full max-w-[260px] h-auto text-slate-800 dark:text-slate-100">
+    {/* Outer isosceles triangle */}
+    <polygon
+      points="132,30 30,148 234,148"
+      fill="rgba(6,182,212,0.06)"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinejoin="round"
+    />
+    {/* Interior segment from apex (132, 30) to base (148, 148) */}
+    <line x1="132" y1="30" x2="148" y2="148" stroke="currentColor" strokeWidth="2.3" />
+    {/* Double tick marks on outer slanted sides */}
+    <line x1="72" y1="84" x2="84" y2="95" stroke="currentColor" strokeWidth="1.9" />
+    <line x1="78" y1="77" x2="90" y2="88" stroke="currentColor" strokeWidth="1.9" />
+    <line x1="180" y1="95" x2="192" y2="84" stroke="currentColor" strokeWidth="1.9" />
+    <line x1="174" y1="88" x2="186" y2="77" stroke="currentColor" strokeWidth="1.9" />
+    {/* Single tick marks on interior segment and right base segment */}
+    <line x1="132" y1="90" x2="148" y2="88" stroke="currentColor" strokeWidth="2" />
+    <line x1="191" y1="140" x2="191" y2="156" stroke="currentColor" strokeWidth="2" />
+    <g className="fill-current text-[13px] font-bold" textAnchor="middle">
+      <text x="118" y="72">ع</text>
+      <text x="198" y="139">٣٥°</text>
+    </g>
+  </svg>
+);
+
+export const Q95_21NestedRightTriangleArea: React.FC = () => (
+  <svg viewBox="0 0 250 205" className="w-full max-w-[245px] h-auto text-slate-800 dark:text-slate-100">
+    {/* Outer right triangle أ ب ج: أ=(196, 28), ب=(196, 168), ج=(36, 168) */}
+    <polygon
+      points="196,28 196,168 36,168"
+      fill="rgba(6,182,212,0.05)"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinejoin="round"
+    />
+    {/* Inner right triangle أ د ب with د=(128.8, 117.6) */}
+    <polyline
+      points="196,28 128.8,117.6 196,168"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.3"
+      strokeLinejoin="round"
+    />
+    {/* Filled right-angle square at ب */}
+    <rect x="183" y="155" width="13" height="13" fill="currentColor" />
+    {/* Filled right-angle square at د */}
+    <polygon points="128.8,117.6 136.6,107.2 147,115 139.2,125.4" fill="currentColor" />
+    <g className="fill-current text-[12px] font-bold" textAnchor="middle">
+      <text x="196" y="19">أ</text>
+      <text x="206" y="182">ب</text>
+      <text x="24" y="173">ج</text>
+      <text x="118" y="121">د</text>
+      <text x="148" y="68">٤ سم</text>
+      <text x="151" y="156">٣ سم</text>
+      <text x="116" y="188">١٠ سم</text>
+    </g>
+  </svg>
+);
+
+export const Q95_27SimilarTrianglesSide: React.FC = () => (
+  <svg viewBox="0 0 275 190" className="w-full max-w-[265px] h-auto text-slate-800 dark:text-slate-100">
+    {/* Two adjacent triangles sharing أ ج: د=(46, 40), أ=(146, 52), ج=(66, 152), ب=(232, 152) */}
+    <polygon
+      points="46,40 146,52 232,152 66,152"
+      fill="rgba(6,182,212,0.05)"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinejoin="round"
+    />
+    <line x1="146" y1="52" x2="66" y2="152" stroke="currentColor" strokeWidth="2.3" />
+    <g className="fill-current text-[12px] font-bold" textAnchor="middle">
+      <text x="38" y="32">د</text>
+      <text x="148" y="42">أ</text>
+      <text x="58" y="169">ج</text>
+      <text x="242" y="160">ب</text>
+      <text x="98" y="36">١٦ سم</text>
+      <text x="121" y="108">٢٤ سم</text>
+      <text x="205" y="96">٣٠ سم</text>
+      <text x="150" y="171">٣٦ سم</text>
+      <text x="61" y="62">س</text>
+      <text x="146" y="75">س</text>
+      <text x="206" y="143">ص</text>
+    </g>
+  </svg>
+);
+
+export const Q95_33SixCirclesInRectangle: React.FC = () => (
+  <svg viewBox="0 0 260 180" className="w-full max-w-[250px] h-auto text-slate-800 dark:text-slate-100">
+    <rect
+      x="34"
+      y="26"
+      width="192"
+      height="128"
+      fill="rgba(6,182,212,0.05)"
+      stroke="currentColor"
+      strokeWidth="2.5"
+    />
+    {[58, 122].map((cy) =>
+      [66, 130, 194].map((cx) => (
+        <circle
+          key={`${cx}-${cy}`}
+          cx={cx}
+          cy={cy}
+          r="32"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+        />
+      ))
+    )}
+  </svg>
+);
+
+export const Q95_48HexagonCircleSquare: React.FC = () => {
+  const cx = 128;
+  const cy = 100;
+  const side = 82;
+  const hexPts = Array.from({ length: 6 }, (_, i) => {
+    const a = (i * Math.PI) / 3;
+    return `${(cx + side * Math.cos(a)).toFixed(1)},${(cy + side * Math.sin(a)).toFixed(1)}`;
+  }).join(' ');
+  const r = (side * Math.sqrt(3)) / 2;
+  const halfSq = r / Math.SQRT2;
+
+  return (
+    <svg viewBox="0 0 265 200" className="w-full max-w-[255px] h-auto text-slate-800 dark:text-slate-100">
+      <polygon
+        points={hexPts}
+        fill="rgba(6,182,212,0.05)"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinejoin="round"
+      />
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke="currentColor" strokeWidth="2.2" />
+      <rect
+        x={cx - halfSq}
+        y={cy - halfSq}
+        width={halfSq * 2}
+        height={halfSq * 2}
+        fill="rgba(16,185,129,0.06)"
+        stroke="currentColor"
+        strokeWidth="2.2"
+      />
+      <text x="210" y="148" textAnchor="middle" className="fill-current text-[13px] font-bold">
+        ٤ سم
+      </text>
+    </svg>
+  );
+};
