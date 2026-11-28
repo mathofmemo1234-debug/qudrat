@@ -10,7 +10,7 @@ interface ArabicMathProps {
 function hasTallNode(nodes: MathNode[]): boolean {
   return nodes.some((n) => {
     if (n.type === 'frac' || n.type === 'sqrt') return true;
-    if (n.type === 'pow') return hasTallNode(n.base);
+    if (n.type === 'pow' || n.type === 'sub') return hasTallNode(n.base);
     if (n.type === 'paren' || n.type === 'bar' || n.type === 'deg') return hasTallNode(n.content);
     return false;
   });
@@ -86,6 +86,14 @@ function renderNodes(nodes: MathNode[], keyPrefix = 'm'): React.ReactNode[] {
             <span className="amath-pow-base">{renderNodes(node.base, `${key}-b`)}</span>
             {/* Exponent strictly on TOP-LEFT */}
             <sup className="amath-exp">{renderNodes(node.exp, `${key}-e`)}</sup>
+          </span>
+        );
+
+      case 'sub':
+        return (
+          <span key={key} className="amath-sub" dir="rtl">
+            <span className="amath-sub-base">{renderNodes(node.base, `${key}-sb`)}</span>
+            <sub className="amath-sub-index">{renderNodes(node.index, `${key}-si`)}</sub>
           </span>
         );
 

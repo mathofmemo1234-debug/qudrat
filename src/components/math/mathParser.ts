@@ -5,6 +5,7 @@ export type MathNode =
   | { type: 'frac'; num: MathNode[]; den: MathNode[] }
   | { type: 'sqrt'; index?: MathNode[]; content: MathNode[] }
   | { type: 'pow'; base: MathNode[]; exp: MathNode[] }
+  | { type: 'sub'; base: MathNode[]; index: MathNode[] }
   | { type: 'paren'; content: MathNode[] }
   | { type: 'bar'; content: MathNode[] }
   | { type: 'deg'; content: MathNode[] };
@@ -62,6 +63,7 @@ function readIdentifier(state: ParserState): string {
       /\s/.test(ch) ||
       ch === '{' ||
       ch === '}' ||
+      ch === '_' ||
       OPERATORS.has(ch) ||
       isDigitChar(ch)
     ) {
@@ -88,6 +90,29 @@ function parseSequence(state: ParserState, stopChar?: string): MathNode[] {
 
     if (ch === '{') {
       throw new Error(`Unexpected '{' without command at position ${state.pos} in "${state.src}"`);
+    }
+
+    if (ch === '_') {
+      const baseNode = nodes.pop();
+      if (!baseNode) {
+        throw new Error(`Unexpected '_' without base at position ${state.pos} in "${state.src}"`);
+      }
+      state.pos++; // consume '_'
+      skipWhitespace(state);
+      let index: MathNode[];
+      if (state.src[state.pos] === '{') {
+        index = readBracedGroup(state);
+      } else if (state.pos < state.src.length && isDigitChar(state.src[state.pos])) {
+        index = [{ type: 'num', value: readNumber(state) }];
+      } else {
+        const subIdent = readIdentifier(state);
+        if (!subIdent) {
+          throw new Error(`Expected subscript after '_' at position ${state.pos} in "${state.src}"`);
+        }
+        index = [{ type: 'var', value: subIdent }];
+      }
+      nodes.push({ type: 'sub', base: [baseNode], index });
+      continue;
     }
 
     if (isDigitChar(ch)) {
@@ -134,6 +159,12 @@ function parseSequence(state: ParserState, stopChar?: string): MathNode[] {
         const base = readBracedGroup(state);
         const exp = readBracedGroup(state);
         nodes.push({ type: 'pow', base, exp });
+        continue;
+      }
+      if (ident === 'sub') {
+        const base = readBracedGroup(state);
+        const index = readBracedGroup(state);
+        nodes.push({ type: 'sub', base, index });
         continue;
       }
       if (ident === 'paren') {

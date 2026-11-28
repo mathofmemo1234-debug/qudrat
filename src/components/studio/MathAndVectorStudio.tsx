@@ -100,7 +100,7 @@ export const MathAndVectorStudio: React.FC<MathAndVectorStudioProps> = ({
               محرر المعادلات الفوري (جرّب تعديل الصيغة):
             </span>
             <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono" dir="ltr">
-              sqrt{'{...}'} • root{'{n}{...}'} • pow{'{base}{exp}'} • frac{'{a}{b}'} • paren{'{...}'} • bar{'{أ ج}'}
+              sqrt{'{...}'} • root{'{n}{...}'} • pow{'{base}{exp}'} • sub{'{أ}{1}'} / أ_1 • frac{'{a}{b}'} • paren{'{...}'} • bar{'{أ ج}'}
             </span>
           </div>
           <input
@@ -168,7 +168,9 @@ export const MathAndVectorStudio: React.FC<MathAndVectorStudioProps> = ({
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white">{entry.title}</h3>
                   <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-300 shrink-0">
-                    س {entry.questionNumbers.map((n) => toArabicDigits(n)).join('، ')}
+                    {entry.questionNumbers.length > 0
+                      ? `س ${entry.questionNumbers.map((n) => toArabicDigits(n)).join('، ')}`
+                      : 'تأسيس'}
                   </span>
                 </div>
                 <DiagramRenderer diagramId={entry.id} compact />

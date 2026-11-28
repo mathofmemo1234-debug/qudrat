@@ -1,6 +1,7 @@
-import { QuestionCategory } from './qudrat';
+import { DiagramId, QuestionCategory } from './qudrat';
 
 export type FoundationTrackId =
+  | 'strategies'
   | 'arithmetic'
   | 'algebra'
   | 'geometry'
@@ -18,6 +19,7 @@ export interface FoundationTrackMeta {
 export interface FoundationRule {
   title: string;
   formula?: string;
+  diagramId?: DiagramId;
   explanation: string;
   quickTip?: string;
   workedExample?: {

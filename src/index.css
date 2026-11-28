@@ -106,7 +106,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.1em 0.28em 0;
+  padding: 0.12em 0.28em 0.08em;
   font-size: 0.9em;
 }
 
@@ -177,6 +177,35 @@
   font-weight: 700;
   margin-top: -0.28em;
   margin-inline-start: 0.06em;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Bottom-Left Subscript in RTL (textbook style: bottom-left of the letter, zero underscore) */
+.amath-sub {
+  display: inline-flex;
+  flex-direction: row;
+  flex-shrink: 0;
+  align-items: baseline;
+  direction: rtl;
+  vertical-align: middle;
+  margin-inline: 0.04em;
+  padding-bottom: 0.12em;
+}
+
+.amath-sub-base {
+  display: inline-flex;
+  align-items: center;
+}
+
+.amath-sub-index {
+  position: relative;
+  bottom: -0.24em;
+  margin-bottom: 0;
+  margin-inline-start: 0.03em;
+  font-size: 0.66em;
+  line-height: 1;
+  font-weight: 700;
   display: inline-flex;
   align-items: center;
 }

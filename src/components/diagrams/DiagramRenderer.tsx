@@ -70,6 +70,26 @@ import {
   Q97_25DevicesLine,
   Q97_41DonorsTable,
 } from './ChartDiagrams';
+import {
+  FdWordComparisonDiagram,
+  FdNumberPatternShapes,
+  FdTreesIntervals,
+  FdFractionCrossCompare,
+  FdTripleCrossProp,
+  FdMotionTriangle,
+  FdAnglesBasics,
+  FdCyclicInscribedAngles,
+  FdClockAngle,
+  FdParallelTransversalM,
+  FdPythagorasSpecialTriangles,
+  FdRectSquareProps,
+  FdRhombusParallelogramTrapezoid,
+  FdMidpointShadedAreas,
+  FdShapesInCircle,
+  FdTangentCirclesRosette,
+  FdSolidsPrismCubeCylinder,
+  FdProbabilitySampleSpace,
+} from './FoundationDiagrams';
 
 export interface DiagramEntry {
   id: DiagramId;
@@ -528,6 +548,132 @@ export const DIAGRAM_REGISTRY: Record<string, DiagramEntry> = {
     questionNumbers: [48],
     component: Q97_48ParallelInteriorAngles,
   },
+  fd_word_comparison_diagram: {
+    id: 'fd_word_comparison_diagram',
+    title: 'رسم تخطيطي لمسائل الكلمة وعكسها',
+    kind: 'chart',
+    questionNumbers: [],
+    component: FdWordComparisonDiagram,
+  },
+  fd_number_pattern_shapes: {
+    id: 'fd_number_pattern_shapes',
+    title: 'أنماط المثلثات والدوائر العددية',
+    kind: 'chart',
+    questionNumbers: [],
+    component: FdNumberPatternShapes,
+  },
+  fd_trees_intervals: {
+    id: 'fd_trees_intervals',
+    title: 'عدد الأعمدة والأشجار والمسافات البينية',
+    kind: 'geometry',
+    questionNumbers: [],
+    component: FdTreesIntervals,
+  },
+  fd_fraction_cross_compare: {
+    id: 'fd_fraction_cross_compare',
+    title: 'مقارنة الكسور بالضرب التبادلي من أسفل لأعلى',
+    kind: 'chart',
+    questionNumbers: [],
+    component: FdFractionCrossCompare,
+  },
+  fd_triple_cross_prop: {
+    id: 'fd_triple_cross_prop',
+    title: 'الضرب التبادلي الثلاثي بوضع المنتج في المنتصف',
+    kind: 'chart',
+    questionNumbers: [],
+    component: FdTripleCrossProp,
+  },
+  fd_motion_triangle: {
+    id: 'fd_motion_triangle',
+    title: 'مثلث الحركة وقواعد اتجاهي الحركة',
+    kind: 'geometry',
+    questionNumbers: [],
+    component: FdMotionTriangle,
+  },
+  fd_angles_basics: {
+    id: 'fd_angles_basics',
+    title: 'الزوايا الأساسية والزاوية الخارجة للمثلث',
+    kind: 'geometry',
+    questionNumbers: [],
+    component: FdAnglesBasics,
+  },
+  fd_cyclic_inscribed_angles: {
+    id: 'fd_cyclic_inscribed_angles',
+    title: 'الرباعي الدائري والزاوية المركزية والمحيطية',
+    kind: 'geometry',
+    questionNumbers: [],
+    component: FdCyclicInscribedAngles,
+  },
+  fd_clock_angle: {
+    id: 'fd_clock_angle',
+    title: 'الزاوية بين عقربي الساعة والدقائق',
+    kind: 'geometry',
+    questionNumbers: [],
+    component: FdClockAngle,
+  },
+  fd_parallel_transversal_m: {
+    id: 'fd_parallel_transversal_m',
+    title: 'التوازي والقاطع وقاعدة حرف M',
+    kind: 'geometry',
+    questionNumbers: [],
+    component: FdParallelTransversalM,
+  },
+  fd_pythagoras_special_triangles: {
+    id: 'fd_pythagoras_special_triangles',
+    title: 'فيثاغورس والمثلثات الخاصة (٣٠-٦٠-٩٠ و ٤٥-٤٥-٩٠)',
+    kind: 'geometry',
+    questionNumbers: [],
+    component: FdPythagorasSpecialTriangles,
+  },
+  fd_rect_square_props: {
+    id: 'fd_rect_square_props',
+    title: 'خصائص أقطار المستطيل والمربع',
+    kind: 'geometry',
+    questionNumbers: [],
+    component: FdRectSquareProps,
+  },
+  fd_rhombus_parallelogram_trapezoid: {
+    id: 'fd_rhombus_parallelogram_trapezoid',
+    title: 'المعين ومتوازي الأضلاع وشبه المنحرف',
+    kind: 'geometry',
+    questionNumbers: [],
+    component: FdRhombusParallelogramTrapezoid,
+  },
+  fd_midpoint_shaded_areas: {
+    id: 'fd_midpoint_shaded_areas',
+    title: 'المساحات المظللة بالمنتصفات',
+    kind: 'geometry',
+    questionNumbers: [],
+    component: FdMidpointShadedAreas,
+  },
+  fd_shapes_in_circle: {
+    id: 'fd_shapes_in_circle',
+    title: 'الأشكال الهندسية داخل الدائرة وخارجها',
+    kind: 'geometry',
+    questionNumbers: [],
+    component: FdShapesInCircle,
+  },
+  fd_tangent_circles_rosette: {
+    id: 'fd_tangent_circles_rosette',
+    title: 'الدوائر المتماسة ومساحة الوردة',
+    kind: 'geometry',
+    questionNumbers: [],
+    component: FdTangentCirclesRosette,
+  },
+  fd_solids_prism_cube_cylinder: {
+    id: 'fd_solids_prism_cube_cylinder',
+    title: 'المكعب ومتوازي المستطيلات والأسطوانة',
+    kind: 'geometry',
+    questionNumbers: [],
+    component: FdSolidsPrismCubeCylinder,
+  },
+  fd_probability_sample_space: {
+    id: 'fd_probability_sample_space',
+    title: 'شبكة فضاء العينة للاحتمالات',
+    kind: 'chart',
+    questionNumbers: [],
+    component: FdProbabilitySampleSpace,
+  },
 };
 
 interface DiagramRendererProps {
@@ -625,7 +771,9 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
               <div>
                 <h4 className="font-bold text-slate-900 dark:text-white">{entry.title}</h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  مرتبط بالأسئلة: {entry.questionNumbers.map((n) => toArabicDigits(n)).join('، ')}
+                  {entry.questionNumbers.length > 0
+                    ? `مرتبط بالأسئلة: ${entry.questionNumbers.map((n) => toArabicDigits(n)).join('، ')}`
+                    : 'رسم تأسيسي توضيحي نقي (SVG)'}
                 </p>
               </div>
               <button

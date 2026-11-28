@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DIAGRAM_REGISTRY } from '../components/diagrams/DiagramRenderer';
-import { validateMathSyntax } from '../components/math/mathParser';
+import { MathNode, parseMathExpression, validateMathSyntax } from '../components/math/mathParser';
 import { PACK_97 } from '../data/packs/pack-97';
 import { PACK_100 } from '../data/packs/pack-100';
 import { REGISTERED_PACKS } from '../data/registry';
@@ -25,6 +25,27 @@ import {
 function extractMathExpressions(text: string): string[] {
   const matches = text.match(/\[\[([\s\S]*?)\]\]/g) ?? [];
   return matches.map((m) => m.slice(2, -2));
+}
+
+function collectLeafTokens(nodes: MathNode[]): string[] {
+  const out: string[] = [];
+  for (const node of nodes) {
+    if (node.type === 'var' || node.type === 'num') {
+      out.push(node.value);
+    } else if (node.type === 'frac') {
+      out.push(...collectLeafTokens(node.num), ...collectLeafTokens(node.den));
+    } else if (node.type === 'sqrt') {
+      if (node.index) out.push(...collectLeafTokens(node.index));
+      out.push(...collectLeafTokens(node.content));
+    } else if (node.type === 'pow') {
+      out.push(...collectLeafTokens(node.base), ...collectLeafTokens(node.exp));
+    } else if (node.type === 'sub') {
+      out.push(...collectLeafTokens(node.base), ...collectLeafTokens(node.index));
+    } else if (node.type === 'paren' || node.type === 'bar' || node.type === 'deg') {
+      out.push(...collectLeafTokens(node.content));
+    }
+  }
+  return out;
 }
 
 describe('Mihwar Qudrat Platform - Packs 97, 98, 99, 100 & Core Engines', () => {
@@ -241,11 +262,23 @@ describe('Mihwar Qudrat Platform - Packs 97, 98, 99, 100 & Core Engines', () => 
       }
     }
 
-    expect(FOUNDATION_LESSONS.length).toBeGreaterThanOrEqual(15);
+    expect(FOUNDATION_LESSONS.length).toBeGreaterThanOrEqual(24);
+
+    let foundationDiagramCount = 0;
 
     for (const lesson of FOUNDATION_LESSONS) {
       expect(FOUNDATION_TRACKS[lesson.trackId]).toBeDefined();
       expect(lesson.rules.length).toBeGreaterThan(0);
+
+      for (const rule of lesson.rules) {
+        if (rule.diagramId) {
+          foundationDiagramCount++;
+          expect(
+            DIAGRAM_REGISTRY[rule.diagramId],
+            `Missing foundation diagram "${rule.diagramId}" in ${lesson.id}`
+          ).toBeDefined();
+        }
+      }
 
       const textsToValidate = [
         lesson.summary,
@@ -274,6 +307,27 @@ describe('Mihwar Qudrat Platform - Packs 97, 98, 99, 100 & Core Engines', () => 
 
       const resolved = resolveLessonQuestions(lesson, unified.questions);
       resolved.forEach((q) => coveredIds.add(q.id));
+    }
+
+    expect(foundationDiagramCount).toBeGreaterThanOrEqual(15);
+
+    const serializedFoundations = JSON.stringify({
+      tracks: FOUNDATION_TRACKS,
+      lessons: FOUNDATION_LESSONS,
+    }).toLowerCase();
+    for (const forbidden of [
+      'المعاصر',
+      'معاصر',
+      'الجزيري',
+      'عماد',
+      'تليجرام',
+      'almoaser',
+      'tiqdr',
+      'pinti',
+      'klo store',
+      'فيديو الشرح',
+    ]) {
+      expect(serializedFoundations.includes(forbidden)).toBe(false);
     }
 
     // Every single question in the unified bank must be linked to at least one Foundation unit
@@ -305,5 +359,62 @@ describe('Mihwar Qudrat Platform - Packs 97, 98, 99, 100 & Core Engines', () => 
     expect(waUrl).toContain('https://wa.me/966545841974?text=');
     expect(decodeURIComponent(waUrl)).toContain('نموذج ٩٨');
     expect(decodeURIComponent(waUrl)).toContain('uid123');
+  });
+
+  it('parses Arabic RTL subscripts cleanly without literal underscores or Unicode subscripts', () => {
+    const samples = [
+      'frac{1}{ز_1} + frac{1}{ز_2}',
+      'أ_ن = أ_1 + paren{ن - 1} د',
+      'sub{س}{كلية}',
+      'ز_{تفريغ}',
+    ];
+
+    for (const expr of samples) {
+      const ast = parseMathExpression(expr);
+      const leaves = collectLeafTokens(ast);
+      expect(leaves.some((v) => v.includes('_'))).toBe(false);
+    }
+
+    const firstFrac = parseMathExpression('frac{1}{ز_1}')[0];
+    expect(firstFrac.type).toBe('frac');
+    if (firstFrac.type === 'frac') {
+      expect(firstFrac.den[0].type).toBe('sub');
+    }
+
+    const allTexts = [
+      ...FOUNDATION_LESSONS.flatMap((l) => [
+        l.title,
+        l.subtitle,
+        l.summary,
+        ...l.rules.flatMap((r) => [
+          r.title,
+          r.formula ?? '',
+          r.explanation,
+          r.quickTip ?? '',
+          r.workedExample?.problem ?? '',
+          r.workedExample?.solution ?? '',
+        ]),
+      ]),
+      ...REGISTERED_PACKS.flatMap((p) =>
+        p.questions.flatMap((q) => [
+          q.prompt,
+          q.comparisonValues?.first ?? '',
+          q.comparisonValues?.second ?? '',
+          ...CHOICE_KEYS.map((k) => q.choices[k]),
+          ...q.solutionSteps,
+          q.solutionSummary,
+          q.fastSolve?.shortcut ?? '',
+          q.fastSolve?.answerAnalysis ?? '',
+        ])
+      ),
+    ];
+
+    for (const txt of allTexts) {
+      expect(/[₀-₉]/.test(txt)).toBe(false);
+      for (const expr of extractMathExpressions(txt)) {
+        const leaves = collectLeafTokens(parseMathExpression(expr));
+        expect(leaves.some((v) => v.includes('_')), `Literal '_' in "${expr}"`).toBe(false);
+      }
+    }
   });
 });

@@ -32,6 +32,7 @@ import {
 import { CATEGORY_META, NormalizedQuestion } from '../../types/qudrat';
 import { isQuestionUnlocked } from '../../utils/accessControl';
 import { normalizeArabic, toArabicDigits } from '../../utils/arabicNumbers';
+import { DiagramRenderer } from '../diagrams/DiagramRenderer';
 import { RichArabicText } from '../math/RichArabicText';
 
 interface FoundationsViewProps {
@@ -382,7 +383,7 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
             </div>
 
             <p className="text-sm text-slate-700 dark:text-slate-200 leading-loose bg-slate-50/90 dark:bg-slate-800/50 rounded-2xl p-4 border border-slate-100 dark:border-slate-800">
-              {activeLesson.summary}
+              <RichArabicText text={activeLesson.summary} />
             </p>
 
             {/* Rules & Laws Grid */}
@@ -397,7 +398,7 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
                       {toArabicDigits(idx + 1)}
                     </span>
                     <h4 className="text-base font-extrabold text-slate-900 dark:text-white">
-                      {rule.title}
+                      <RichArabicText text={rule.title} />
                     </h4>
                   </div>
 
@@ -410,6 +411,12 @@ export const FoundationsView: React.FC<FoundationsViewProps> = ({
                   <p className="text-sm text-slate-700 dark:text-slate-200 leading-loose">
                     <RichArabicText text={rule.explanation} />
                   </p>
+
+                  {rule.diagramId && (
+                    <div className="my-2">
+                      <DiagramRenderer diagramId={rule.diagramId} compact />
+                    </div>
+                  )}
 
                   {rule.quickTip && (
                     <div className="rounded-xl bg-amber-500/10 border border-amber-500/25 px-3.5 py-2.5 text-xs sm:text-sm text-amber-900 dark:text-amber-200 leading-relaxed flex items-start gap-2">
