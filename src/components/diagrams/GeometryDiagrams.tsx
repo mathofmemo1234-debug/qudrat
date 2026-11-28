@@ -935,3 +935,212 @@ export const Q97_48ParallelInteriorAngles: React.FC = () => (
     </g>
   </svg>
 );
+
+export const Q96_08NestedRightTriangles: React.FC = () => (
+  <svg viewBox="0 0 280 185" className="w-full max-w-[270px] h-auto text-slate-800 dark:text-slate-100">
+    {/* Outer triangle: bottom-left (30, 152), top (128, 34), bottom-right (248, 152) */}
+    <polygon
+      points="30,152 128,34 248,152"
+      fill="rgba(6,182,212,0.06)"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinejoin="round"
+    />
+    {/* Vertical altitude from top (128, 34) to (128, 152) */}
+    <line x1="128" y1="34" x2="128" y2="152" stroke="currentColor" strokeWidth="2.2" />
+    {/* Right-angle square on right side of altitude */}
+    <polyline points="128,139 141,139 141,152" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    {/* Ray from bottom-left (30, 152) to (128, 102) */}
+    <line x1="30" y1="152" x2="128" y2="102" stroke="currentColor" strokeWidth="2.2" />
+    <g className="fill-current text-[13px] font-bold" textAnchor="middle">
+      <text x="116" y="76">س</text>
+      <text x="72" y="144">٢٠°</text>
+      <text x="68" y="122">٢٠°</text>
+    </g>
+  </svg>
+);
+
+export const Q96_17CircleTangentInscribed: React.FC = () => (
+  <svg viewBox="0 0 260 195" className="w-full max-w-[250px] h-auto text-slate-800 dark:text-slate-100">
+    {/* Circle center (130, 88) r=68 -> top (130, 20), bottom (130, 156) */}
+    <circle cx="130" cy="88" r="68" fill="rgba(6,182,212,0.05)" stroke="currentColor" strokeWidth="2.4" />
+    <circle cx="130" cy="88" r="3.4" fill="currentColor" />
+    {/* Vertical diameter */}
+    <line x1="130" y1="20" x2="130" y2="156" stroke="currentColor" strokeWidth="2.2" />
+    {/* Inscribed right triangle on left side: vertex (62, 88) */}
+    <polyline points="130,20 62,88 130,156" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />
+    {/* Horizontal tangent at bottom (130, 156) */}
+    <line x1="42" y1="156" x2="218" y2="156" stroke="currentColor" strokeWidth="2.3" />
+    <g className="fill-current text-[13px] font-bold" textAnchor="middle">
+      <text x="119" y="55">٣٠°</text>
+      <text x="108" y="150">؟</text>
+    </g>
+  </svg>
+);
+
+export const Q96_22SquareCircleSquare: React.FC = () => (
+  <svg viewBox="0 0 210 210" className="w-full max-w-[200px] h-auto text-slate-800 dark:text-slate-100">
+    <rect x="30" y="30" width="150" height="150" fill="rgba(6,182,212,0.05)" stroke="currentColor" strokeWidth="2.4" />
+    <circle cx="105" cy="105" r="75" fill="none" stroke="currentColor" strokeWidth="2.2" />
+    <polygon
+      points="105,30 180,105 105,180 30,105"
+      fill="rgba(16,185,129,0.08)"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const Q96_23RectShadedTriangle: React.FC = () => (
+  <svg viewBox="0 0 280 140" className="w-full max-w-[260px] h-auto text-slate-800 dark:text-slate-100">
+    {/* Rectangle (30, 26) w=220 h=84 */}
+    <rect x="30" y="26" width="220" height="84" fill="none" stroke="currentColor" strokeWidth="2.4" />
+    {/* Shaded triangle on rightmost third: (176.7, 110) -> (250, 110) -> (250, 26) */}
+    <polygon
+      points="176.7,110 250,110 250,26"
+      fill="rgba(2,132,199,0.85)"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinejoin="round"
+    />
+    {/* Equal third tick marks on bottom edge */}
+    <line x1="103.3" y1="103" x2="103.3" y2="117" stroke="#e11d48" strokeWidth="2" />
+    <line x1="176.7" y1="103" x2="176.7" y2="117" stroke="#e11d48" strokeWidth="2" />
+    <line x1="66" y1="105" x2="66" y2="115" stroke="#e11d48" strokeWidth="1.8" />
+    <line x1="140" y1="105" x2="140" y2="115" stroke="#e11d48" strokeWidth="1.8" />
+    <line x1="213" y1="105" x2="213" y2="115" stroke="#e11d48" strokeWidth="1.8" />
+  </svg>
+);
+
+export const Q96_24IsoscelesParallelAngles: React.FC = () => (
+  <svg viewBox="0 0 260 190" className="w-full max-w-[250px] h-auto text-slate-800 dark:text-slate-100">
+    {/* Outer triangle: top (130, 26), bottom-left (42, 160), bottom-right (218, 160) */}
+    <polygon
+      points="130,26 42,160 218,160"
+      fill="rgba(6,182,212,0.05)"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinejoin="round"
+    />
+    {/* Midline parallel at y=93: x from 86 to 174 */}
+    <line x1="86" y1="93" x2="174" y2="93" stroke="currentColor" strokeWidth="2.2" />
+    {/* Equal leg tick marks on upper triangle */}
+    <line x1="102" y1="56" x2="114" y2="63" stroke="currentColor" strokeWidth="2" />
+    <line x1="158" y1="56" x2="146" y2="63" stroke="currentColor" strokeWidth="2" />
+    {/* Parallel arrows on midline and base */}
+    <polyline points="126,88 134,93 126,98" fill="none" stroke="currentColor" strokeWidth="2" />
+    <polyline points="126,155 134,160 126,165" fill="none" stroke="currentColor" strokeWidth="2" />
+    <g className="fill-current text-[14px] font-bold" textAnchor="middle">
+      <text x="103" y="85">س</text>
+      <text x="64" y="151">ص</text>
+    </g>
+  </svg>
+);
+
+export const Q96_25FourSemicirclesPerimeter: React.FC = () => (
+  <svg viewBox="0 0 280 185" className="w-full max-w-[270px] h-auto text-slate-800 dark:text-slate-100">
+    {/* Left vertical at x=45, right vertical at x=215 (width = 170 => 2 semicircles of r=42.5) */}
+    {/* Top y=32, bottom y=132 */}
+    <path
+      d="M 45 32 A 42.5 34 0 0 0 130 32 A 42.5 34 0 0 0 215 32 L 215 132 A 42.5 34 0 0 0 130 132 A 42.5 34 0 0 0 45 132 Z"
+      fill="rgba(6,182,212,0.08)"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinejoin="round"
+    />
+    {/* Dimension 4 cm under right bottom semicircle (130 to 215) */}
+    <line x1="130" y1="152" x2="215" y2="152" stroke="currentColor" strokeWidth="1.5" />
+    <line x1="130" y1="146" x2="130" y2="158" stroke="currentColor" strokeWidth="1.5" />
+    <line x1="215" y1="146" x2="215" y2="158" stroke="currentColor" strokeWidth="1.5" />
+    <text x="172.5" y="170" textAnchor="middle" className="fill-current text-[12px] font-bold">
+      ٤ سم
+    </text>
+    <text x="242" y="86" textAnchor="middle" className="fill-current text-[12px] font-bold">
+      ٩ سم
+    </text>
+  </svg>
+);
+
+export const Q96_26SquareShadedRightTriangle: React.FC = () => (
+  <svg viewBox="0 0 220 190" className="w-full max-w-[210px] h-auto text-slate-800 dark:text-slate-100">
+    <rect x="46" y="28" width="136" height="136" fill="none" stroke="currentColor" strokeWidth="2.5" />
+    {/* Shaded right triangle: (46,28) -> (46,164) -> (148,164) */}
+    <polygon
+      points="46,28 46,164 148,164"
+      fill="rgba(2,132,199,0.85)"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinejoin="round"
+    />
+    <polyline points="46,150 60,150 60,164" fill="none" stroke="white" strokeWidth="1.8" />
+    <text x="26" y="98" textAnchor="middle" className="fill-current text-[13px] font-bold">
+      ٨ سم
+    </text>
+    <text x="118" y="88" textAnchor="middle" className="fill-current text-[13px] font-bold">
+      ١٠ سم
+    </text>
+  </svg>
+);
+
+export const Q96_39CircleSectorShaded: React.FC = () => (
+  <svg viewBox="0 0 265 190" className="w-full max-w-[260px] h-auto text-slate-800 dark:text-slate-100">
+    {/* Circle center م=(95, 102), r=68; top tangent point (95, 34); external right point (212.8, 102) => angle at center = 60? Wait:
+        angle at external vertex = 60°? If radius to tangent is vertical (angle -90), and tangent goes to external point at (212.8, 34)?
+        No, in Q39 image: shaded red circle except 30° unshaded sector at top-right!
+        Center م=(95, 102), top radius vertical to (95, 34), tangent goes down-right from (95, 34) to meet extended horizontal radius at (212.8, 102) where angle at external vertex is 30°? Wait: image shows ٦٠° at external vertex! Wait: if central angle of unshaded sector is 30°, external angle is 60°, so right triangle has 30° at center م and 60° at external vertex, meaning vertical chord? Let's match image faithfully:
+        Unshaded white wedge from vertical-up (0,-1) tilted 30° clockwise to (sin30,-cos30), tangent perpendicular to tilted radius! */}
+    <circle cx="95" cy="102" r="68" fill="#dc2626" fillOpacity="0.88" stroke="currentColor" strokeWidth="2.4" />
+    {/* Unshaded 30° sector from -90° to -60° (from vertical up to 30° right of vertical) */}
+    <path
+      d="M 95 102 L 95 34 A 68 68 0 0 1 129 43.1 Z"
+      className="fill-white dark:fill-slate-900"
+      stroke="currentColor"
+      strokeWidth="2"
+    />
+    {/* Tangent segment from (129, 43.1) perpendicular to radius (slope -1/sqrt(3) -> goes down-right to y=102 at x=95 + 68/cos30? Wait: x=129+102, y=102) */}
+    <line x1="95" y1="102" x2="231" y2="102" stroke="currentColor" strokeWidth="2" />
+    <line x1="129" y1="43.1" x2="231" y2="102" stroke="currentColor" strokeWidth="2.2" />
+    {/* Right-angle mark at (129, 43.1) */}
+    <polyline points="122,55 133,61 139,50" fill="none" stroke="currentColor" strokeWidth="1.6" />
+    <circle cx="95" cy="102" r="3" fill="currentColor" />
+    <text x="84" y="106" textAnchor="middle" className="fill-current text-[12px] font-bold">م</text>
+    <text x="195" y="96" textAnchor="middle" className="fill-current text-[12px] font-bold">٦٠°</text>
+  </svg>
+);
+
+export const Q96_44ParallelogramPerimeter: React.FC = () => (
+  <svg viewBox="0 0 250 155" className="w-full max-w-[240px] h-auto text-slate-800 dark:text-slate-100">
+    <polygon
+      points="62,36 208,36 184,118 38,118"
+      fill="rgba(6,182,212,0.06)"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinejoin="round"
+    />
+    <text x="26" y="82" textAnchor="middle" className="fill-current text-[14px] font-bold">
+      س
+    </text>
+    <text x="111" y="138" textAnchor="middle" className="fill-current text-[14px] font-bold">
+      ٦
+    </text>
+  </svg>
+);
+
+export const Q96_48ParallelAnglesSum: React.FC = () => (
+  <svg viewBox="0 0 260 175" className="w-full max-w-[250px] h-auto text-slate-800 dark:text-slate-100">
+    {/* Two parallel slanted lines rising to the right */}
+    <line x1="36" y1="126" x2="146" y2="26" stroke="currentColor" strokeWidth="2.4" />
+    <line x1="88" y1="148" x2="198" y2="48" stroke="currentColor" strokeWidth="2.4" />
+    {/* Parallel arrows */}
+    <polyline points="116,44 126,44 126,54" fill="none" stroke="currentColor" strokeWidth="2" />
+    <polyline points="168,66 178,66 178,76" fill="none" stroke="currentColor" strokeWidth="2" />
+    {/* Transversal going down-right */}
+    <line x1="30" y1="74" x2="218" y2="108" stroke="currentColor" strokeWidth="2.3" />
+    <g className="fill-current text-[13px] font-bold" textAnchor="middle">
+      <text x="68" y="72">١٦٠°</text>
+      <text x="103" y="83">ص</text>
+      <text x="132" y="106">س</text>
+    </g>
+  </svg>
+);

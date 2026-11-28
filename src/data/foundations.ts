@@ -139,7 +139,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
         quickTip: 'في مسائل الأعواد والمثلثات المتلاصقة (مثلث بـ ٣ أعواد ومثلثان بـ ٥ أعواد): القاعدة الخطية هي [[2 × عدد المثلثات + 1]].',
       },
     ],
-    linkedQuestionIds: ['p98-q08', 'p98-q31', 'p99-q02', 'p100-q04', 'p100-q26'],
+    linkedQuestionIds: ['p96-q43', 'p98-q08', 'p98-q31', 'p99-q02', 'p100-q04', 'p100-q26'],
     autoMatch: {
       categories: ['arithmetic', 'algebra'],
       keywords: ['نمط', 'دوري', 'بعد يوم', 'آحاد'],
@@ -264,6 +264,12 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
       },
     ],
     linkedQuestionIds: [
+      'p96-q02',
+      'p96-q06',
+      'p96-q19',
+      'p96-q21',
+      'p96-q33',
+      'p96-q45',
       'p97-q37',
       'p97-q40',
       'p98-q06',
@@ -330,6 +336,8 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
       },
     ],
     linkedQuestionIds: [
+      'p96-q29',
+      'p96-q30',
       'p97-q19',
       'p97-q24',
       'p97-q28',
@@ -383,6 +391,12 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
       },
     ],
     linkedQuestionIds: [
+      'p96-q05',
+      'p96-q09',
+      'p96-q15',
+      'p96-q16',
+      'p96-q31',
+      'p96-q32',
       'p97-q04',
       'p97-q12',
       'p97-q14',
@@ -449,7 +463,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
         },
       },
     ],
-    linkedQuestionIds: ['p97-q21', 'p97-q29', 'p97-q45', 'p98-q09', 'p98-q11', 'p98-q34', 'p99-q06', 'p99-q28'],
+    linkedQuestionIds: ['p96-q04', 'p96-q27', 'p97-q21', 'p97-q29', 'p97-q45', 'p98-q09', 'p98-q11', 'p98-q34', 'p99-q06', 'p99-q28'],
     autoMatch: {
       categories: ['arithmetic', 'comparisons', 'statistics'],
       keywords: ['نسبة', 'تناسب', 'معدل', 'تحويل', 'مئوية'],
@@ -491,7 +505,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
         quickTip: 'تخفيض ٢٠٪ دفعة واحدة دائماً أكبر (أرخص للمشتري) من تخفيض ١٠٪ ثم ١٠٪.',
       },
     ],
-    linkedQuestionIds: ['p97-q20', 'p97-q42', 'p98-q14', 'p99-q01', 'p100-q14'],
+    linkedQuestionIds: ['p96-q28', 'p97-q20', 'p97-q42', 'p98-q14', 'p99-q01', 'p100-q14'],
     autoMatch: {
       categories: ['arithmetic', 'comparisons'],
       keywords: ['ربح', 'خسارة', 'تخفيض', 'خصم', 'سعر أصلي', 'زيادة'],
@@ -537,7 +551,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
         },
       },
     ],
-    linkedQuestionIds: ['p98-q08', 'p98-q09', 'p98-q25', 'p100-q04', 'p100-q12', 'p100-q43'],
+    linkedQuestionIds: ['p96-q34', 'p96-q42', 'p98-q08', 'p98-q09', 'p98-q25', 'p100-q04', 'p100-q12', 'p100-q43'],
     autoMatch: {
       categories: ['arithmetic', 'comparisons'],
       keywords: ['سرعة', 'مسافة', 'ساعة', 'دقيقة', 'زمن', 'أسبوع'],
@@ -578,7 +592,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
         quickTip: 'ابدأ دائماً بملء الخانة صاحبة الشرط (مثل الآحاد في العدد الزوجي أو خانة المئات في الأكبر من رقم معين).',
       },
     ],
-    linkedQuestionIds: ['p98-q31', 'p99-q02', 'p99-q05', 'p99-q16', 'p99-q25', 'p100-q26', 'p100-q45'],
+    linkedQuestionIds: ['p96-q37', 'p96-q38', 'p96-q43', 'p98-q31', 'p99-q02', 'p99-q05', 'p99-q16', 'p99-q25', 'p100-q26', 'p100-q45'],
     autoMatch: {
       categories: ['arithmetic', 'algebra'],
       keywords: ['متتابعة', 'ترتيب', 'طرق', 'محطة', 'ثلث', 'عدد زوجي', 'احتمال'],
@@ -632,6 +646,10 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
       },
     ],
     linkedQuestionIds: [
+      'p96-q18',
+      'p96-q20',
+      'p96-q41',
+      'p96-q47',
       'p97-q02',
       'p97-q18',
       'p97-q32',
@@ -701,7 +719,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
         },
       },
     ],
-    linkedQuestionIds: ['p97-q08', 'p97-q12', 'p97-q24', 'p98-q01', 'p98-q10', 'p98-q19', 'p98-q46', 'p99-q15', 'p99-q33', 'p99-q35', 'p100-q22', 'p100-q33'],
+    linkedQuestionIds: ['p96-q35', 'p97-q08', 'p97-q12', 'p97-q24', 'p98-q01', 'p98-q10', 'p98-q19', 'p98-q46', 'p99-q15', 'p99-q33', 'p99-q35', 'p100-q22', 'p100-q33'],
     autoMatch: {
       categories: ['algebra', 'comparisons'],
       keywords: ['أسس', 'قوى', 'معادلة أسية'],
@@ -751,7 +769,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
         },
       },
     ],
-    linkedQuestionIds: ['p97-q01', 'p97-q13', 'p97-q27', 'p97-q34', 'p98-q04', 'p98-q47', 'p98-q48', 'p99-q12', 'p99-q36', 'p99-q47', 'p100-q08', 'p100-q16', 'p100-q39'],
+    linkedQuestionIds: ['p96-q36', 'p97-q01', 'p97-q13', 'p97-q27', 'p97-q34', 'p98-q04', 'p98-q47', 'p98-q48', 'p99-q12', 'p99-q36', 'p99-q47', 'p100-q08', 'p100-q16', 'p100-q39'],
     autoMatch: {
       categories: ['algebra', 'comparisons'],
       keywords: ['جذر', 'جذور', 'أسس كسرية'],
@@ -787,7 +805,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
         quickTip: 'لعددين موجبين [[س ، ص]]: دائماً [[pow{paren{س + ص}}{2} > pow{س}{2} + pow{ص}{2}]]، أما بدون شرط «موجبتين» فالمقارنة تعطي (د) لأن الصفر أو السالب يغيّران النتيجة.',
       },
     ],
-    linkedQuestionIds: ['p97-q33', 'p98-q02', 'p98-q03', 'p99-q30', 'p100-q11'],
+    linkedQuestionIds: ['p96-q36', 'p97-q33', 'p98-q02', 'p98-q03', 'p99-q30', 'p100-q11'],
     autoMatch: {
       categories: ['algebra', 'comparisons'],
       keywords: ['مربعين', 'متطابقة', 'عبارات جبرية'],
@@ -845,7 +863,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
           'لأن مجموع الزاويتين الداخليتين المجاورتين لهما يساوي [[deg{360}]] ناقص الداخليتين المقابلتين، فإن مجموع الخارجتين يساوي مجموع الداخليتين المقابلتين مباشرة. كما أن محور التماثل يطابق الزوايا على جانبيه.',
       },
     ],
-    linkedQuestionIds: ['p97-q09', 'p97-q11', 'p97-q22', 'p97-q23', 'p97-q30', 'p98-q33', 'p100-q25', 'p100-q28', 'p100-q29', 'p100-q30', 'p100-q40'],
+    linkedQuestionIds: ['p96-q08', 'p96-q17', 'p96-q46', 'p97-q09', 'p97-q11', 'p97-q22', 'p97-q23', 'p97-q30', 'p98-q33', 'p100-q25', 'p100-q28', 'p100-q29', 'p100-q30', 'p100-q40'],
     autoMatch: {
       categories: ['geometry', 'comparisons'],
       keywords: ['زاوية', 'زوايا', 'خماسي', 'ساعة', 'عقرب', 'رباعي'],
@@ -875,7 +893,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
         },
       },
     ],
-    linkedQuestionIds: ['p97-q06', 'p97-q16', 'p97-q48', 'p98-q16', 'p99-q18'],
+    linkedQuestionIds: ['p96-q24', 'p96-q48', 'p97-q06', 'p97-q16', 'p97-q48', 'p98-q16', 'p99-q18'],
     autoMatch: {
       categories: ['geometry', 'comparisons'],
       keywords: ['توازي', 'متوازيان', 'تبادل', 'تناظر', 'تحالف'],
@@ -920,7 +938,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
         },
       },
     ],
-    linkedQuestionIds: ['p97-q10', 'p97-q16', 'p97-q47', 'p98-q40', 'p99-q20', 'p99-q24', 'p100-q41', 'p100-q42', 'p100-q48'],
+    linkedQuestionIds: ['p96-q08', 'p96-q26', 'p97-q10', 'p97-q16', 'p97-q47', 'p98-q40', 'p99-q20', 'p99-q24', 'p100-q41', 'p100-q42', 'p100-q48'],
     autoMatch: {
       categories: ['geometry', 'comparisons'],
       keywords: ['مثلث', 'فيثاغورس', 'قائم', 'متطابق الأضلاع'],
@@ -961,7 +979,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
           'لعدّ المستطيلات في شريط أفقي من ٥ أقسام نرقمها ١..٥ ونجمعها (١٥). وفي شبكة مستطيلات من [[ر × ع]] نضرب مجموع أرقام الصفوف في مجموع أرقام الأعمدة.',
       },
     ],
-    linkedQuestionIds: ['p97-q17', 'p97-q44', 'p98-q17', 'p98-q23', 'p99-q14', 'p99-q38', 'p99-q44', 'p100-q01', 'p100-q39'],
+    linkedQuestionIds: ['p96-q22', 'p96-q23', 'p96-q26', 'p97-q17', 'p97-q44', 'p98-q17', 'p98-q23', 'p99-q14', 'p99-q38', 'p99-q44', 'p100-q01', 'p100-q39'],
     autoMatch: {
       categories: ['geometry', 'comparisons'],
       keywords: ['مربع', 'مستطيل', 'مدرج', 'عد المستطيلات'],
@@ -998,7 +1016,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
         quickTip: 'للأشكال المظللة المركبة: إما أن نطرح الأشكال غير المظللة من الكل، أو نقسم الشكل إلى مربعات/مثلثات متطابقة ونعدّ المظلل منها.',
       },
     ],
-    linkedQuestionIds: ['p97-q06', 'p97-q10', 'p98-q24', 'p100-q32'],
+    linkedQuestionIds: ['p96-q22', 'p96-q23', 'p96-q44', 'p97-q06', 'p97-q10', 'p98-q24', 'p100-q32'],
     autoMatch: {
       categories: ['geometry', 'comparisons'],
       keywords: ['معين', 'متوازي أضلاع', 'شبه منحرف', 'مظلل'],
@@ -1046,7 +1064,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
           'لأن أنصاف أقطار الدائرة الواحدة متساوية في الطول، فإن زاويتي القاعدة في مثلث أنصاف الأقطار متساويتان. وإذا قُسم مربع ضلعه ل إلى ٤ أرباع دوائر في الأركان فمجموعها يساوي دائرة كاملة نصف قطرها [[frac{ل}{2}]].',
       },
     ],
-    linkedQuestionIds: ['p97-q17', 'p97-q31', 'p97-q44', 'p97-q47', 'p98-q27', 'p98-q43', 'p99-q37', 'p100-q41', 'p100-q42', 'p100-q48'],
+    linkedQuestionIds: ['p96-q17', 'p96-q22', 'p96-q25', 'p96-q39', 'p97-q17', 'p97-q31', 'p97-q44', 'p97-q47', 'p98-q27', 'p98-q43', 'p99-q37', 'p100-q41', 'p100-q42', 'p100-q48'],
     autoMatch: {
       categories: ['geometry'],
       keywords: ['دائرة', 'قطر', 'نصف قطر', 'مظلل', 'ربع دائرة'],
@@ -1128,7 +1146,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
           'إذا استبدلنا شخصين بآخرين فارتفع متوسط الـ ٨ أفراد بمقدار ٢، فالمجموع زاد [[8 × 2 = 16]]، ونضيفها لمجموع المأخوذين قبل القسمة على ٢.',
       },
     ],
-    linkedQuestionIds: ['p97-q15', 'p98-q07', 'p98-q20', 'p98-q45', 'p99-q08', 'p100-q18', 'p100-q20', 'p100-q25'],
+    linkedQuestionIds: ['p96-q01', 'p96-q03', 'p96-q14', 'p97-q15', 'p98-q07', 'p98-q20', 'p98-q45', 'p99-q08', 'p100-q18', 'p100-q20', 'p100-q25'],
     autoMatch: {
       categories: ['statistics'],
       keywords: ['متوسط', 'معدل', 'وسيط', 'منوال'],
@@ -1167,7 +1185,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
         },
       },
     ],
-    linkedQuestionIds: ['p98-q42', 'p99-q16', 'p100-q45'],
+    linkedQuestionIds: ['p96-q37', 'p96-q38', 'p96-q40', 'p98-q42', 'p99-q16', 'p100-q45'],
     autoMatch: {
       categories: ['statistics', 'arithmetic'],
       keywords: ['احتمال', 'نرد', 'عملة', 'فضاء العينة', 'كرات'],
@@ -1203,6 +1221,11 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
       },
     ],
     linkedQuestionIds: [
+      'p96-q01',
+      'p96-q11',
+      'p96-q12',
+      'p96-q13',
+      'p96-q14',
       'p97-q05',
       'p97-q07',
       'p97-q15',
@@ -1263,7 +1286,7 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
           'تأكد أولاً من قراءة وحدة الجدول (لكل حبة أو لكل ١٠٠ جم أو نسبة مئوية) ثم احسب الفرق أو النسبة المطلوبة بدقة.',
       },
     ],
-    linkedQuestionIds: ['p97-q20', 'p97-q21', 'p97-q41', 'p97-q42', 'p98-q20', 'p98-q21', 'p98-q28', 'p98-q29', 'p98-q42', 'p99-q19', 'p100-q13', 'p100-q14'],
+    linkedQuestionIds: ['p96-q07', 'p96-q10', 'p96-q29', 'p96-q30', 'p97-q20', 'p97-q21', 'p97-q41', 'p97-q42', 'p98-q20', 'p98-q21', 'p98-q28', 'p98-q29', 'p98-q42', 'p99-q19', 'p100-q13', 'p100-q14'],
     autoMatch: {
       categories: ['statistics'],
       keywords: ['جدول', 'جداول', 'شوال', 'فيتامين'],
@@ -1315,6 +1338,15 @@ export const FOUNDATION_LESSONS: FoundationLesson[] = [
       },
     ],
     linkedQuestionIds: [
+      'p96-q02',
+      'p96-q03',
+      'p96-q15',
+      'p96-q24',
+      'p96-q32',
+      'p96-q33',
+      'p96-q36',
+      'p96-q41',
+      'p96-q46',
       'p97-q03',
       'p97-q04',
       'p97-q23',
@@ -1386,14 +1418,22 @@ export function resolveLessonQuestions(
     }
   }
 
-  // Auto-link matching questions from newly uploaded packs (packs 97-100 are curated explicitly)
+  // Auto-link matching questions from newly uploaded packs (packs 96-100 are curated explicitly)
   if (lesson.autoMatch) {
     const allowedCats = new Set(lesson.autoMatch.categories ?? []);
     const keywords = (lesson.autoMatch.keywords ?? []).map((kw) => normalizeArabic(kw));
 
     for (const q of allQuestions) {
       if (seen.has(q.id)) continue;
-      if (q.packId === 'pack-97' || q.packId === 'pack-98' || q.packId === 'pack-99' || q.packId === 'pack-100') continue;
+      if (
+        q.packId === 'pack-96' ||
+        q.packId === 'pack-97' ||
+        q.packId === 'pack-98' ||
+        q.packId === 'pack-99' ||
+        q.packId === 'pack-100'
+      ) {
+        continue;
+      }
       if (allowedCats.size > 0 && !allowedCats.has(q.category)) continue;
 
       const haystack = normalizeArabic(

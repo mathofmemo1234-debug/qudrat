@@ -1223,3 +1223,308 @@ export const Q97_41DonorsTable: React.FC = () => (
     </table>
   </div>
 );
+
+export const Q96_01ReadingPagesBar: React.FC = () => {
+  const data = [
+    { day: '١', val: 55 },
+    { day: '٢', val: 58 },
+    { day: '٣', val: 60 },
+    { day: '٤', val: 57 },
+    { day: '٥', val: 70 },
+  ];
+  const base = 178;
+  const top = 34;
+  const scale = (base - top) / 80;
+  return (
+    <svg viewBox="0 0 360 218" className="w-full max-w-[360px] h-auto text-slate-800 dark:text-slate-100">
+      <text x="54" y="20" textAnchor="middle" className="fill-current text-[11px] font-extrabold">
+        عدد صفحات القراءة
+      </text>
+      {[0, 10, 20, 30, 40, 50, 60, 70, 80].map((v) => {
+        const y = base - v * scale;
+        return (
+          <g key={v}>
+            <line
+              x1="46"
+              y1={y}
+              x2="310"
+              y2={y}
+              stroke="currentColor"
+              strokeOpacity={v === 0 ? 0.65 : 0.14}
+              strokeWidth={v === 0 ? 1.6 : 1}
+            />
+            <text x="40" y={y + 3} textAnchor="end" className="fill-current text-[9px] font-bold">
+              {toArabicDigits(v)}
+            </text>
+          </g>
+        );
+      })}
+      <line x1="46" y1={top} x2="46" y2={base} stroke="currentColor" strokeOpacity="0.65" strokeWidth="1.6" />
+      {data.map((d, i) => {
+        const x = 68 + i * 48;
+        const h = d.val * scale;
+        const y = base - h;
+        return (
+          <g key={d.day}>
+            <rect x={x} y={y} width="22" height={h} rx="2" fill="#2563eb" />
+            <text x={x + 11} y={y - 5} textAnchor="middle" className="fill-current text-[10px] font-extrabold">
+              {toArabicDigits(d.val)}
+            </text>
+            <text x={x + 11} y={base + 15} textAnchor="middle" className="fill-current text-[10px] font-bold">
+              {d.day}
+            </text>
+          </g>
+        );
+      })}
+      <text x="330" y={base + 15} textAnchor="middle" className="fill-current text-[10.5px] font-extrabold">
+        الأيام
+      </text>
+    </svg>
+  );
+};
+
+export const Q96_07RestaurantVisitorsTable: React.FC = () => {
+  const rows = [
+    { day: 'السبت', m1: 10, m2: 12, m3: 5, f1: 8, f2: 9, f3: 7 },
+    { day: 'الأحد', m1: 12, m2: 10, m3: 7, f1: 9, f2: 8, f3: 8 },
+    { day: 'الاثنين', m1: 9, m2: 8, m3: 12, f1: 20, f2: 7, f3: 7 },
+    { day: 'الثلاثاء', m1: 8, m2: 14, m3: 14, f1: 13, f2: 10, f3: 7 },
+    { day: 'الأربعاء', m1: 10, m2: 15, m3: 17, f1: 40, f2: 10, f3: 6 },
+    { day: 'الخميس', m1: 12, m2: 13, m3: 18, f1: 17, f2: 11, f3: 5 },
+    { day: 'الجمعة', m1: 14, m2: 16, m3: 19, f1: 18, f2: 14, f3: 10 },
+  ];
+  return (
+    <div className="w-full max-w-lg overflow-x-auto">
+      <div className="text-center text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">
+        زوار المطعم خلال أسبوع
+      </div>
+      <table className="w-full border-collapse text-center text-xs sm:text-sm text-slate-800 dark:text-slate-100 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700">
+        <thead>
+          <tr className="bg-slate-100 dark:bg-slate-800 font-extrabold">
+            <th rowSpan={2} className="py-1.5 px-2 border border-slate-300 dark:border-slate-700">
+              اليوم
+            </th>
+            <th colSpan={3} className="py-1.5 px-2 border border-slate-300 dark:border-slate-700 bg-cyan-500/10">
+              رجال
+            </th>
+            <th colSpan={3} className="py-1.5 px-2 border border-slate-300 dark:border-slate-700 bg-rose-500/10">
+              نساء
+            </th>
+          </tr>
+          <tr className="bg-slate-50 dark:bg-slate-800/80 font-bold text-[11px]">
+            <th className="py-1 px-2 border border-slate-300 dark:border-slate-700">الفطار</th>
+            <th className="py-1 px-2 border border-slate-300 dark:border-slate-700">الغداء</th>
+            <th className="py-1 px-2 border border-slate-300 dark:border-slate-700">العشاء</th>
+            <th className="py-1 px-2 border border-slate-300 dark:border-slate-700">الفطار</th>
+            <th className="py-1 px-2 border border-slate-300 dark:border-slate-700">الغداء</th>
+            <th className="py-1 px-2 border border-slate-300 dark:border-slate-700">العشاء</th>
+          </tr>
+        </thead>
+        <tbody className="font-bold">
+          {rows.map((r) => (
+            <tr key={r.day} className="bg-white dark:bg-slate-900">
+              <td className="py-1 px-2 border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
+                {r.day}
+              </td>
+              <td className="py-1 px-2 border border-slate-300 dark:border-slate-700">{toArabicDigits(r.m1)}</td>
+              <td className="py-1 px-2 border border-slate-300 dark:border-slate-700">{toArabicDigits(r.m2)}</td>
+              <td className="py-1 px-2 border border-slate-300 dark:border-slate-700">{toArabicDigits(r.m3)}</td>
+              <td className="py-1 px-2 border border-slate-300 dark:border-slate-700">{toArabicDigits(r.f1)}</td>
+              <td className="py-1 px-2 border border-slate-300 dark:border-slate-700">{toArabicDigits(r.f2)}</td>
+              <td className="py-1 px-2 border border-slate-300 dark:border-slate-700">{toArabicDigits(r.f3)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
+export const Q96_10GraduatesTable: React.FC = () => (
+  <div className="w-full max-w-md overflow-x-auto">
+    <table className="w-full border-collapse text-center text-sm text-slate-800 dark:text-slate-100 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700">
+      <thead>
+        <tr className="bg-slate-100 dark:bg-slate-800 font-extrabold">
+          <th className="py-2 px-3 border border-slate-300 dark:border-slate-700">العام</th>
+          <th className="py-2 px-3 border border-slate-300 dark:border-slate-700">عدد الخريجين</th>
+          <th className="py-2 px-3 border border-slate-300 dark:border-slate-700">عدد السكان</th>
+        </tr>
+      </thead>
+      <tbody className="font-bold">
+        <tr className="bg-white dark:bg-slate-900">
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">١٣٣٠</td>
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">٦٦٦</td>
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">٦٦٦٠</td>
+        </tr>
+        <tr className="bg-slate-50/60 dark:bg-slate-900/60">
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">١٣٣١</td>
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700 text-slate-400">—</td>
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700 text-slate-400">—</td>
+        </tr>
+        <tr className="bg-white dark:bg-slate-900">
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">١٣٣٢</td>
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700 text-slate-400">—</td>
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700 text-slate-400">—</td>
+        </tr>
+        <tr className="bg-slate-50/60 dark:bg-slate-900/60">
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">١٣٣٣</td>
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">١٧٠</td>
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">٨٥٠٠</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+);
+
+export const Q96_11LitersHourlyLine: React.FC = () => {
+  const pts: Array<[number, number]> = [
+    [1, 100],
+    [2, 200],
+    [3, 300],
+    [4, 1100],
+    [5, 1100],
+    [6, 1100],
+    [7, 700],
+    [8, 600],
+    [9, 500],
+    [10, 700],
+    [11, 900],
+    [12, 1200],
+    [13, 1300],
+    [14, 1400],
+  ];
+  const base = 192;
+  const top = 26;
+  const x0 = 52;
+  const xSpan = 278;
+  const xFor = (h: number) => x0 + (h / 15) * xSpan;
+  const yFor = (v: number) => base - (v / 1500) * (base - top);
+  const poly = pts.map(([h, v]) => `${xFor(h).toFixed(1)},${yFor(v).toFixed(1)}`).join(' ');
+
+  return (
+    <svg viewBox="0 0 385 225" className="w-full max-w-[390px] h-auto text-slate-800 dark:text-slate-100">
+      <text x="64" y="16" textAnchor="middle" className="fill-current text-[10.5px] font-extrabold">
+        الكمية باللتر
+      </text>
+      {[0, 300, 600, 900, 1200, 1500].map((v) => {
+        const y = yFor(v);
+        return (
+          <g key={v}>
+            <line
+              x1={x0}
+              y1={y}
+              x2={x0 + xSpan}
+              y2={y}
+              stroke="currentColor"
+              strokeOpacity={v === 0 ? 0.65 : 0.14}
+              strokeWidth={v === 0 ? 1.5 : 1}
+            />
+            <text x={x0 - 6} y={y + 3} textAnchor="end" className="fill-current text-[8.5px] font-bold">
+              {toArabicDigits(v)}
+            </text>
+          </g>
+        );
+      })}
+      <line x1={x0} y1={top} x2={x0} y2={base} stroke="currentColor" strokeOpacity="0.65" strokeWidth="1.5" />
+      <polyline points={poly} fill="none" stroke="#2563eb" strokeWidth="2.3" strokeLinejoin="round" />
+      {pts.map(([h, v]) => (
+        <circle key={h} cx={xFor(h)} cy={yFor(v)} r="3.1" fill="#2563eb" />
+      ))}
+      {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map((h) => (
+        <text key={h} x={xFor(h)} y={base + 14} textAnchor="middle" className="fill-current text-[8px] font-bold">
+          {toArabicDigits(h)}
+        </text>
+      ))}
+      <text x="356" y={base + 14} textAnchor="middle" className="fill-current text-[10px] font-extrabold">
+        عدد الساعات
+      </text>
+    </svg>
+  );
+};
+
+export const Q96_13CompanyProfitsBar: React.FC = () => {
+  const data = [
+    { year: '١٤٢٨', val: 2.6, label: '٢٫٦' },
+    { year: '١٤٢٩', val: 1.5, label: '١٫٥' },
+    { year: '١٤٣٠', val: -1.7, label: '−١٫٧' },
+    { year: '١٤٣١', val: 1.8, label: '١٫٨' },
+    { year: '١٤٣٢', val: -0.6, label: '−٠٫٦' },
+    { year: '١٤٣٣', val: -1.2, label: '−١٫٢' },
+  ];
+  const zeroY = 115;
+  const halfSpan = 82; // 3 units -> 82px
+  const yFor = (v: number) => zeroY - (v / 3) * halfSpan;
+
+  return (
+    <svg viewBox="0 0 360 220" className="w-full max-w-[360px] h-auto text-slate-800 dark:text-slate-100">
+      <text x="64" y="18" textAnchor="middle" className="fill-current text-[10.5px] font-extrabold">
+        ملايين الريالات
+      </text>
+      {[-3, -2, -1, 0, 1, 2, 3].map((v) => {
+        const y = yFor(v);
+        return (
+          <g key={v}>
+            <line
+              x1="48"
+              y1={y}
+              x2="336"
+              y2={y}
+              stroke="currentColor"
+              strokeOpacity={v === 0 ? 0.8 : 0.14}
+              strokeWidth={v === 0 ? 1.8 : 1}
+            />
+            <text x="41" y={y + 3} textAnchor="end" className="fill-current text-[9px] font-bold">
+              {v < 0 ? `−${toArabicDigits(Math.abs(v))}` : toArabicDigits(v)}
+            </text>
+          </g>
+        );
+      })}
+      <line x1="48" y1={yFor(3)} x2="48" y2={yFor(-3)} stroke="currentColor" strokeOpacity="0.65" strokeWidth="1.5" />
+      {data.map((d, i) => {
+        const x = 66 + i * 44;
+        const h = (Math.abs(d.val) / 3) * halfSpan;
+        const y = d.val >= 0 ? zeroY - h : zeroY;
+        const labelY = d.val >= 0 ? y - 5 : y + h + 11;
+        return (
+          <g key={d.year}>
+            <rect x={x} y={y} width="22" height={h} rx="2" fill={d.val >= 0 ? '#0284c7' : '#64748b'} />
+            <text x={x + 11} y={labelY} textAnchor="middle" className="fill-current text-[9.5px] font-extrabold">
+              {d.label}
+            </text>
+            <text
+              x={x + 11}
+              y={d.val >= 0 ? zeroY + 13 : zeroY - 6}
+              textAnchor="middle"
+              className="fill-current text-[8.5px] font-bold"
+            >
+              {d.year}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+};
+
+export const Q96_29FuelPricesTable: React.FC = () => (
+  <div className="w-full max-w-xs overflow-x-auto">
+    <table className="w-full border-collapse text-center text-sm text-slate-800 dark:text-slate-100 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700">
+      <thead>
+        <tr className="bg-slate-100 dark:bg-slate-800 font-extrabold">
+          <th className="py-2 px-3 border border-slate-300 dark:border-slate-700">نوع البنزين</th>
+          <th className="py-2 px-3 border border-slate-300 dark:border-slate-700">ريال لكل لتر</th>
+        </tr>
+      </thead>
+      <tbody className="font-bold">
+        <tr className="bg-white dark:bg-slate-900">
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">بنزين ٩١</td>
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">١٫٨١</td>
+        </tr>
+        <tr className="bg-slate-50/60 dark:bg-slate-900/60">
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">بنزين ٩٥</td>
+          <td className="py-2 px-3 border border-slate-300 dark:border-slate-700">١٫٩٤</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+);
