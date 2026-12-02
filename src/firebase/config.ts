@@ -14,6 +14,16 @@ export interface FirebaseWebConfig {
 
 const RUNTIME_CONFIG_KEY = 'mihwar_firebase_config_v1';
 
+const DEFAULT_FIREBASE_CONFIG: FirebaseWebConfig = {
+  apiKey: 'AIzaSyA5RGOm4BAEGVR_-BZBHByUScsx0z0ftSM',
+  authDomain: 'qudrat-bb747.firebaseapp.com',
+  projectId: 'qudrat-bb747',
+  storageBucket: 'qudrat-bb747.firebasestorage.app',
+  messagingSenderId: '623761862035',
+  appId: '1:623761862035:web:01832a8ec11cf457828c66',
+  measurementId: 'G-RX6LNY8SWE',
+};
+
 function readEnvConfig(): FirebaseWebConfig | null {
   const apiKey = import.meta.env.VITE_FIREBASE_API_KEY?.trim() ?? '';
   const authDomain = import.meta.env.VITE_FIREBASE_AUTH_DOMAIN?.trim() ?? '';
@@ -67,13 +77,13 @@ export function clearRuntimeFirebaseConfig(): void {
 
 export function getActiveFirebaseConfig(): {
   config: FirebaseWebConfig | null;
-  source: 'env' | 'runtime' | 'none';
+  source: 'env' | 'runtime' | 'default' | 'none';
 } {
   const envCfg = readEnvConfig();
   if (envCfg) return { config: envCfg, source: 'env' };
   const rtCfg = loadRuntimeFirebaseConfig();
   if (rtCfg) return { config: rtCfg, source: 'runtime' };
-  return { config: null, source: 'none' };
+  return { config: DEFAULT_FIREBASE_CONFIG, source: 'default' };
 }
 
 export function isFirebaseConfigured(): boolean {

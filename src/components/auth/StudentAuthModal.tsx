@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { LogIn, MessageCircle, UserPlus, X } from 'lucide-react';
+import { ExternalLink, LogIn, MessageCircle, UserPlus, X } from 'lucide-react';
 import {
   signInWithEmail,
   signInWithGooglePopup,
@@ -11,6 +11,8 @@ import {
   WHATSAPP_DISPLAY,
   WHATSAPP_INTL,
 } from '../../utils/accessControl';
+
+const GITHUB_PAGES_FALLBACK_URL = 'https://mathofmemo1234-debug.github.io/qudrat/';
 
 interface StudentAuthModalProps {
   open: boolean;
@@ -27,6 +29,16 @@ export const StudentAuthModal: React.FC<StudentAuthModalProps> = ({ open, onClos
   if (!open) return null;
 
   const configured = isFirebaseConfigured();
+  const isOnGitHubPages =
+    typeof window !== 'undefined' && window.location.hostname === 'mathofmemo1234-debug.github.io';
+
+  const formatAuthError = (err: unknown, fallback: string): string => {
+    const raw = err instanceof Error ? err.message : '';
+    if (raw.includes('auth/unauthorized-domain')) {
+      return 'الدخول بحساب Google يتطلب تفعيل هذا النطاق في Firebase، يمكنك الدخول بالبريد الإلكتروني أو عبر زر «دخول بديل» أدناه.';
+    }
+    return raw || fallback;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,7 +52,7 @@ export const StudentAuthModal: React.FC<StudentAuthModalProps> = ({ open, onClos
       }
       onClose();
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'تعذر إتمام تسجيل الدخول.');
+      setErrorMsg(formatAuthError(err, 'تعذر إتمام تسجيل الدخول.'));
     } finally {
       setLoading(false);
     }
@@ -53,7 +65,7 @@ export const StudentAuthModal: React.FC<StudentAuthModalProps> = ({ open, onClos
       await signInWithGooglePopup();
       onClose();
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'تعذر تسجيل الدخول بحساب Google.');
+      setErrorMsg(formatAuthError(err, 'تعذر تسجيل الدخول بحساب Google.'));
     } finally {
       setLoading(false);
     }
@@ -157,6 +169,18 @@ export const StudentAuthModal: React.FC<StudentAuthModalProps> = ({ open, onClos
             {mode === 'login' ? 'ليس لديك حساب؟ أنشئ حساباً جديداً' : 'لديك حساب بالفعل؟ تسجيل الدخول'}
           </button>
         </div>
+
+        {!isOnGitHubPages && (
+          <a
+            href={GITHUB_PAGES_FALLBACK_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-2xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/15 text-xs font-extrabold text-indigo-700 dark:text-indigo-300 transition-colors"
+          >
+            <ExternalLink className="w-4 h-4" />
+            <span>دخول بديل (رابط المنصة المباشر على GitHub)</span>
+          </a>
+        )}
 
         <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 space-y-2 text-xs">
           <p className="font-bold text-emerald-900 dark:text-emerald-200">
